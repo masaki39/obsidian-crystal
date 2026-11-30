@@ -1,6 +1,7 @@
 import type { App } from 'obsidian';
 import type { CrystalPluginHost } from '../../types';
 import { addSetting, settingGroup, textSetting } from '../components';
+import { renderSidebarAutoHideSettings } from './sidebars';
 
 export function renderGeneralSection(containerEl: HTMLElement, app: App, plugin: CrystalPluginHost) {
 	const group = settingGroup(containerEl);
@@ -21,4 +22,6 @@ export function renderGeneralSection(containerEl: HTMLElement, app: App, plugin:
 				await plugin.saveSettings();
 				plugin.opacityService?.applyOpacity(value);
 			})));
+
+	renderSidebarAutoHideSettings(containerEl, plugin);
 }

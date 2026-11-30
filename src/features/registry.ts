@@ -28,6 +28,7 @@ import { PropertyLinkService } from './properties/link';
 import { QuartzService } from './quartz/quartz-service';
 import { OpacityService } from './workspace/opacity';
 import { HomePageCommands } from './workspace/home-page';
+import { SidebarAutoHideService } from './workspace/sidebar-auto-hide';
 import { SidebarFocusCommands } from './workspace/sidebar-focus';
 import { StatusBarOrderService } from './workspace/status-bar-order';
 
@@ -57,6 +58,7 @@ export interface CrystalServices {
 	opacityService: OpacityService;
 	gamificationManager: GamificationManager;
 	sidebarFocusCommands: SidebarFocusCommands;
+	sidebarAutoHideService: SidebarAutoHideService;
 	homePageCommands: HomePageCommands;
 	propertyLinkService: PropertyLinkService;
 	propertyColorService: PropertyColorService;
@@ -92,7 +94,8 @@ export function createServices(plugin: CrystalPluginHost, settings: CrystalPlugi
 	const gamificationManager = new GamificationManager(
 		app, plugin, settings, Math.random, () => activateGamificationView(app)
 	);
-	const sidebarFocusCommands = new SidebarFocusCommands(app, plugin);
+	const sidebarAutoHideService = new SidebarAutoHideService(app, plugin, settings);
+	const sidebarFocusCommands = new SidebarFocusCommands(app, plugin, sidebarAutoHideService);
 	const homePageCommands = new HomePageCommands(app, plugin, settings);
 	const propertyLinkService = new PropertyLinkService(app, plugin, settings);
 	const propertyColorService = new PropertyColorService(app, plugin, settings);
@@ -104,7 +107,7 @@ export function createServices(plugin: CrystalPluginHost, settings: CrystalPlugi
 		gyazoService, gyazoImageMigrator, gyazoLocalImageMigrator, gyazoCommands,
 		imagePasteAndDropHandler, editorCommands, autoBulletService, linkTitleService, vimExtensionService, terminalService,
 		marpCommands, marpCursorSync, marpSlideToolbar, quartzService, macroCommands,
-		gitSummaryService, opacityService, gamificationManager, sidebarFocusCommands, homePageCommands,
+		gitSummaryService, opacityService, gamificationManager, sidebarFocusCommands, sidebarAutoHideService, homePageCommands,
 		propertyLinkService, propertyColorService, statusBarOrderService, hackerModeService,
 	};
 }
@@ -133,6 +136,7 @@ export function loadServices(plugin: CrystalPluginHost, s: CrystalServices): voi
 	s.opacityService.onload();
 	s.gamificationManager.onload();
 	s.sidebarFocusCommands.onload();
+	s.sidebarAutoHideService.onload();
 	s.homePageCommands.onload();
 	s.propertyLinkService.onload();
 	s.propertyColorService.onload();
@@ -181,6 +185,7 @@ export async function updateServiceSettings(s: CrystalServices, settings: Crysta
 	s.gitSummaryService.updateSettings(settings);
 	s.gamificationManager.updateSettings(settings);
 	s.homePageCommands.updateSettings(settings);
+	s.sidebarAutoHideService.updateSettings(settings);
 	s.propertyLinkService.updateSettings(settings);
 	s.propertyColorService.updateSettings(settings);
 	s.statusBarOrderService.updateSettings(settings);

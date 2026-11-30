@@ -1,6 +1,12 @@
 import type { App, Plugin, WorkspaceLeaf, WorkspaceParent } from 'obsidian';
+import { type SidebarSide, sidebarOf, sidebarSideOf } from './sidebars';
 
-type Direction = 'left' | 'right';
+type Direction = SidebarSide;
+
+/** The part of auto-hide the focus commands need (see `SidebarAutoHideService`). */
+interface SidebarAutoHide {
+	isNarrow(side: SidebarSide): boolean;
+}
 
 const CORE_FOCUS_COMMAND: Record<Direction, string> = {
 	left: 'editor:focus-left',
@@ -19,21 +25,22 @@ const CORE_FOCUS_COMMAND: Record<Direction, string> = {
  *   matching sidebar.
  * - In a sidebar, focus toward the main area moves back into it; focus away
  *   from the main area (further out than the sidebar) is a no-op.
+ * - Entering a sidebar that auto-hide closed opens it; leaving it again while
+ *   the window is still too narrow closes it, so it stays hidden.
  */
 export class SidebarFocusCommands {
-	constructor(private app: App, private plugin: Plugin) {}
+	constructor(private app: App, private plugin: Plugin, private autoHide?: SidebarAutoHide) {}
 
 	private async focusDirection(direction: Direction) {
 		const { workspace } = this.app;
 		const leaf = workspace.activeLeaf;
-		const root = leaf?.getRoot();
-		const inLeftSidebar = !!root && root === workspace.leftSplit;
-		const inRightSidebar = !!root && root === workspace.rightSplit;
+		const side = sidebarSideOf(workspace, leaf?.getRoot());
 
-		if (inLeftSidebar || inRightSidebar) {
-			const backToMain = (inLeftSidebar && direction === 'right') || (inRightSidebar && direction === 'left');
+		if (side) {
+			const backToMain = side !== direction;
 			if (backToMain) {
 				await this.focusRoot(workspace.rootSplit);
+				if (this.autoHide?.isNarrow(side)) sidebarOf(workspace, side).collapse();
 			}
 			// Otherwise there's nothing further out than the sidebar; no-op.
 			return;
@@ -45,8 +52,7 @@ export class SidebarFocusCommands {
 		if (workspace.activeLeaf && workspace.activeLeaf !== leaf) return;
 
 		// Focus didn't move: we're at the outer edge. Continue into the sidebar.
-		const sidebar = direction === 'left' ? workspace.leftSplit : workspace.rightSplit;
-		await this.focusRoot(sidebar);
+		await this.focusRoot(sidebarOf(workspace, direction));
 	}
 
 	private async focusRoot(root: WorkspaceParent | undefined) {

@@ -79,7 +79,7 @@ Here's a small taste. With **Auto sort tasks** turned on, a daily note tidies it
 ### 🧰 Extras
 
 - 🎮 **Gamification**: XP, levels, streaks, and badges for the tasks you finish. → [Gamification](docs/en/gamification.md)
-- 🪟 **Workspace**: toggle window opacity, focus commands that move between panes and into the sidebars, and status bar ordering. → [Workspace](docs/en/workspace.md)
+- 🪟 **Workspace**: toggle window opacity, focus commands that move between panes and into the sidebars, sidebars that hide when the window is narrow, and status bar ordering. → [Workspace](docs/en/workspace.md)
 - 💻 **Hacker mode**: purely cosmetic terminal effects like a CRT overlay and a boot sequence. → [Hacker mode](docs/en/hacker-mode.md)
 
 ## Quick start

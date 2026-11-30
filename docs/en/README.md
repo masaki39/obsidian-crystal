@@ -19,7 +19,7 @@ The full reference for every feature and command. For an overview, see the [proj
 | [Gamification](gamification.md) | XP, levels, streaks, and badges for completed tasks | Core **Daily notes** plugin |
 | [Property link](property-link.md) | Two-way links between frontmatter properties | — |
 | [Property colors](property-colors.md) | Colored property names | — |
-| [Workspace](workspace.md) | Window opacity, focus that moves between panes and into the sidebars, status bar order | — |
+| [Workspace](workspace.md) | Window opacity, focus that moves between panes and into the sidebars, hiding sidebars when narrow, status bar order | — |
 | [Hacker mode](hacker-mode.md) | Cosmetic terminal-style effects | — |
 
 ## All commands
@@ -106,6 +106,7 @@ Every command is available from the command palette, and you can assign hotkeys 
 | Auto link title on paste or drop | Off | [Editor](editor.md) |
 | Vim mode reset on pane change | Always (when Vim mode is on) | [Editor](editor.md) |
 | Vim extras (display-line j/k, yank to clipboard, leader mappings) | Off | [Editor](editor.md) |
+| Hide sidebars when the window is narrow | Off | [Workspace](workspace.md) |
 | WebP conversion on paste or drop | On | [Images](images.md) |
 | Property link sync | Off | [Property link](property-link.md) |
 | Gamification | Off | [Gamification](gamification.md) |
