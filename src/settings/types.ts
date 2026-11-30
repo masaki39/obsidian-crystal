@@ -103,6 +103,16 @@ export interface CrystalPluginSettings {
 	githubUserName: string;
 	fileOrganizationRules: FileOrganizationRule[];
 	windowOpacity: number;
+	/** Collapse the left sidebar while the window is narrower than `sidebarAutoHideLeftWidth` px. */
+	sidebarAutoHideLeft: boolean;
+	sidebarAutoHideLeftWidth: number;
+	/** Collapse the right sidebar while the window is narrower than `sidebarAutoHideRightWidth` px. */
+	sidebarAutoHideRight: boolean;
+	sidebarAutoHideRightWidth: number;
+	/** Open an auto-hidden sidebar again when the window widens past its threshold. */
+	sidebarAutoHideReopen: boolean;
+	/** ...also when it was collapsed by hand, not by auto-hide. */
+	sidebarAutoHideReopenManual: boolean;
 	gamificationEnabled: boolean;
 	gamificationTotalXP: number;
 	gamificationStreak: number;
@@ -171,6 +181,8 @@ export interface CrystalPluginSettings {
 	autoBulletHalfWidthSpace: boolean;
 	autoBulletFullWidthSpace: boolean;
 	autoBulletTab: boolean;
+	/** Pasting or dropping a URL inserts `[page title](url)` (fetches the page). */
+	autoLinkTitleEnabled: boolean;
 	/** Vim mode: `j`/`k` move by display line (`gj`/`gk`) in normal and visual mode. */
 	vimDisplayLineMotion: boolean;
 	/** Vim mode: copy unnamed yanks to the system clipboard (`set clipboard=unnamed`). */

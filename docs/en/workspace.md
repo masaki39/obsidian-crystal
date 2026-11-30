@@ -2,19 +2,20 @@
 
 # Workspace
 
-Tools for the Obsidian window itself: a translucent window you can toggle, focus commands that move between panes and into the sidebars, and a status bar you can reorder or trim.
+Tools for the Obsidian window itself: a translucent window you can toggle, focus commands that move between panes and into the sidebars, sidebars that hide when the window is narrow, and a status bar you can reorder or trim.
 
 [← Back to the documentation index](README.md)
 
 ## Requirements
 
-- Desktop Obsidian. Window opacity uses the desktop window API.
+- Desktop Obsidian. Window opacity uses the desktop window API, and sidebar auto-hide only runs on desktop.
 
 ## Quick setup
 
 1. Set **Window opacity** in **Settings → Crystal → General**, for example to 0.9.
 2. Assign hotkeys to **Workspace: Toggle window opacity**, **Workspace: Focus left pane**, and **Workspace: Focus right pane**.
-3. Optional: arrange the status bar in **Settings → Crystal → Status bar**.
+3. Optional: turn on **Hide left sidebar** and/or **Hide right sidebar** in **Settings → Crystal → General → Hide sidebars when narrow**. If you use the [Hide Sidebars on Window Resize](https://github.com/NomarCub/obsidian-hide-sidebars-when-narrow) plugin, disable it first so the two don't fight.
+4. Optional: arrange the status bar in **Settings → Crystal → Status bar**.
 
 ## Commands
 
@@ -34,6 +35,17 @@ Tools for the Obsidian window itself: a translucent window you can toggle, focus
 | **Home page** | (empty) | Note opened by **Workspace: Open home page**: a note name like `Home` (resolved like a link) or a path like `Notes/Home.md`. |
 | **Window opacity** | 1.0 | Opacity of the Obsidian window, from 0.5 to 1.0. It's reset to 1.0 when the plugin is disabled. |
 
+**Settings → Crystal → General**: **Hide sidebars when narrow**
+
+| Setting | Default | Description |
+|---|---|---|
+| **Hide left sidebar** | Off | Closes the left sidebar when the window gets narrower than **Left sidebar threshold**. |
+| **Left sidebar threshold** | 1000 | Window width in pixels. |
+| **Hide right sidebar** | Off | Closes the right sidebar when the window gets narrower than **Right sidebar threshold**. |
+| **Right sidebar threshold** | 1300 | Window width in pixels. |
+| **Show sidebars again** | On | Opens a sidebar hidden this way again when the window gets wider than its threshold. |
+| **Also reopen sidebars closed by hand** | Off | When the window gets wider, also opens a sidebar you closed yourself before it got narrow. |
+
 **Settings → Crystal → Status bar**
 
 | Setting | Default | Description |
@@ -43,6 +55,14 @@ Tools for the Obsidian window itself: a translucent window you can toggle, focus
 | **Reset to default** | — | Clears your order and hidden items. |
 
 ## Examples
+
+**Hide sidebars when narrow** with both sidebars on (left 1000, right 1300) and **Show sidebars again** on:
+
+| Window width | Left sidebar | Right sidebar |
+|---|---|---|
+| 1300px or more | Open | Open |
+| 1000–1299px | Open | Closed |
+| Under 1000px | Closed | Closed |
 
 How focus moves:
 
@@ -60,3 +80,6 @@ flowchart LR
   - Items that are already hidden somewhere else (by their own plugin, a core setting, or a CSS snippet) can't be detected.
 - **An item says "not loaded"**: it was saved in your order, but its plugin isn't loaded right now.
 - Window opacity has no effect on mobile.
+- **Hide sidebars when narrow** acts only when the window crosses a threshold (and once at startup, when it only closes sidebars). A sidebar you open or close by hand stays that way until the window is resized across its threshold again.
+- **A sidebar opened with Focus left/right pane while the window is narrow** closes again when you move focus back to the main area.
+- The width is the main window's. Pop-out windows don't affect the sidebars.

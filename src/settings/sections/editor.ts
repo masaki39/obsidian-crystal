@@ -27,5 +27,8 @@ export function renderEditorSection(containerEl: HTMLElement, app: App, plugin: 
 	);
 	refreshTriggers();
 
+	const linkTitle = settingGroup(containerEl, 'Link titles');
+	toggleSetting(linkTitle, plugin, 'Auto link title', 'Paste or drop a URL to insert [page title](URL). The page is downloaded from its own site to read the title. With text selected, the selection becomes the title. Not applied to image URLs, code, existing links, or Shift+paste. Disable the Auto Link Title plugin if you use it.', 'autoLinkTitleEnabled');
+
 	renderVimSettings(containerEl, app, plugin);
 }

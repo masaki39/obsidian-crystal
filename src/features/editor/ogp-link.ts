@@ -1,25 +1,24 @@
 import { App, Editor, MarkdownView, Notice } from 'obsidian';
 import { promptForText } from '../../shared/ui/prompt-modal';
+import { isHttpUrl } from '../../shared/url';
 
 /**
  * Insert OGP link at cursor position
  */
 export async function insertOgpLink(app: App, editor: Editor, view: MarkdownView, layout: 'horizontal' | 'vertical') {
-	const url = await promptForText(
+	const input = await promptForText(
 		app,
 		'Enter URL',
 		'https://example.com',
 		'Insert'
 	);
 
-	if (!url) {
+	if (!input) {
 		return;
 	}
+	const url = input.trim();
 
-	// Validate URL format
-	try {
-		new URL(url);
-	} catch (error) {
+	if (!isHttpUrl(url)) {
 		new Notice('⚠️ Invalid URL');
 		return;
 	}

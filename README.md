@@ -61,7 +61,7 @@ Here's a small taste. With **Auto sort tasks** turned on, a daily note tidies it
 
 - 🤖 **AI writing tools**: translate, proofread, rewrite with your own instructions, and generate descriptions. Works with OpenAI, Gemini, or a fully local Ollama. → [AI](docs/en/ai.md)
 - 📅 **Daily notes**: jump between days, add tasks, post to a timeline, write in a draft note, and optionally sort and link automatically. → [Daily notes](docs/en/daily-notes.md)
-- ⌨️ **Editor**: Cosense-style auto bullets, timestamped notes, link tools, OGP link cards, and rule-based file organizing. → [Editor](docs/en/editor.md)
+- ⌨️ **Editor**: Cosense-style auto bullets, page titles for pasted URLs, timestamped notes, link tools, OGP link cards, and rule-based file organizing. → [Editor](docs/en/editor.md)
 
 ### 💎 Polish
 
@@ -79,7 +79,7 @@ Here's a small taste. With **Auto sort tasks** turned on, a daily note tidies it
 ### 🧰 Extras
 
 - 🎮 **Gamification**: XP, levels, streaks, and badges for the tasks you finish. → [Gamification](docs/en/gamification.md)
-- 🪟 **Workspace**: toggle window opacity, focus commands that move between panes and into the sidebars, and status bar ordering. → [Workspace](docs/en/workspace.md)
+- 🪟 **Workspace**: toggle window opacity, focus commands that move between panes and into the sidebars, sidebars that hide when the window is narrow, and status bar ordering. → [Workspace](docs/en/workspace.md)
 - 💻 **Hacker mode**: purely cosmetic terminal effects like a CRT overlay and a boot sequence. → [Hacker mode](docs/en/hacker-mode.md)
 
 ## Quick start
@@ -124,6 +124,7 @@ Crystal has no telemetry. It contacts a service only when you use a feature that
 | Bluesky | `bsky.social` | Your handle and app password (to sign in), and the post's text and images | When you post or select **Verify** |
 | Bluesky link cards | The linked website | A request for the page and its preview image | When a post has a URL and no images |
 | Remote images | The image's host | A download request | When you run **Gyazo: Replace image URLs in active note**, or post a draft that embeds image URLs |
+| Auto link title (off by default) | The linked website | A request for the page at the URL you pasted or dropped | When you paste or drop a URL with **Auto link title** on |
 | OGP link cards | `ogpf.vercel.app` | The URL you entered | Every time a note containing the card is displayed |
 | Quartz | GitHub, through your Quartz repository; `npx` may also contact the npm registry | Whatever `npx quartz sync` pushes | When you run a Quartz sync command. The open commands open `<user>.github.io` and the GitHub Actions page in your browser |
 

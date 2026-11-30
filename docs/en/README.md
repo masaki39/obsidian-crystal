@@ -10,7 +10,7 @@ The full reference for every feature and command. For an overview, see the [proj
 |---|---|---|
 | [AI](ai.md) | Translate, proofread, rewrite, write descriptions, and summarize your day's git diff | OpenAI / Gemini API key, or local Ollama |
 | [Daily notes](daily-notes.md) | Navigation, tasks, a timeline, a draft note, auto sort, and auto link | Core **Daily notes** plugin |
-| [Editor](editor.md) | Timestamped notes, link tools, sub/superscript, OGP cards, file rules, auto bullet | — |
+| [Editor](editor.md) | Timestamped notes, link tools, sub/superscript, OGP cards, link titles for pasted URLs, file rules, auto bullet | — |
 | [Images](images.md) | WebP conversion on paste or drop, and multi-image paste | — |
 | [Gyazo](gyazo.md) | Upload images and move a note's images to Gyazo | Gyazo access token |
 | [Bluesky](bluesky.md) | Post with images and link cards, and keep posts in the timeline | Bluesky app password |
@@ -19,7 +19,7 @@ The full reference for every feature and command. For an overview, see the [proj
 | [Gamification](gamification.md) | XP, levels, streaks, and badges for completed tasks | Core **Daily notes** plugin |
 | [Property link](property-link.md) | Two-way links between frontmatter properties | — |
 | [Property colors](property-colors.md) | Colored property names | — |
-| [Workspace](workspace.md) | Window opacity, focus that moves between panes and into the sidebars, status bar order | — |
+| [Workspace](workspace.md) | Window opacity, focus that moves between panes and into the sidebars, hiding sidebars when narrow, status bar order | — |
 | [Hacker mode](hacker-mode.md) | Cosmetic terminal-style effects | — |
 
 ## All commands
@@ -103,8 +103,10 @@ Every command is available from the command palette, and you can assign hotkeys 
 | Weekday after the daily note title | On | [Daily notes](daily-notes.md) |
 | Append Bluesky posts to the timeline | Off | [Bluesky](bluesky.md) |
 | Auto bullet | On | [Editor](editor.md) |
+| Auto link title on paste or drop | Off | [Editor](editor.md) |
 | Vim mode reset on pane change | Always (when Vim mode is on) | [Editor](editor.md) |
 | Vim extras (display-line j/k, yank to clipboard, leader mappings) | Off | [Editor](editor.md) |
+| Hide sidebars when the window is narrow | Off | [Workspace](workspace.md) |
 | WebP conversion on paste or drop | On | [Images](images.md) |
 | Property link sync | Off | [Property link](property-link.md) |
 | Gamification | Off | [Gamification](gamification.md) |

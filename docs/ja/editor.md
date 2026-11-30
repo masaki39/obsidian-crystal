@@ -2,7 +2,7 @@
 
 # エディター
 
-編集を助ける小さなツール群です。タイムスタンプ付きノート、リンクのコピー、下付き・上付き文字、リンクの整理、OGP リンクカード、ルールに基づくファイル整理、Cosense 風の自動箇条書き、Vim モードの拡張を提供します。
+編集を助ける小さなツール群です。タイムスタンプ付きノート、リンクのコピー、下付き・上付き文字、リンクの整理、OGP リンクカード、貼り付けた URL のタイトル取得、ルールに基づくファイル整理、Cosense 風の自動箇条書き、Vim モードの拡張を提供します。
 
 [← ドキュメント索引に戻る](README.md)
 
@@ -11,13 +11,15 @@
 - ほとんどのコマンドは設定不要です。
 - **Editor: Organize file with prefix and tags** には、**Settings → Crystal → File rules** にルールが 1 つ以上必要です。
 - **Editor: Insert OGP link** は外部の画像サービス `ogpf.vercel.app` を使います。[ネットワーク利用とプライバシー](../../README.ja.md#ネットワーク利用とプライバシー)を参照してください。
+- **Auto link title** は、貼り付け・ドロップした URL のページをそのサイトから直接取得します。デフォルトはオフです。
 
 ## クイックセットアップ
 
 1. 自動箇条書きはデフォルトでオンです。行頭でスペースを入力して試してみてください。
 2. [Auto Bullet](https://github.com/takitsuba/obsidian-auto-bullet) プラグインを使っている場合は、それを無効にするか、こちらの **Auto bullet** をオフにしてください。そうしないと箇条書きが二重に付きます。
-3. 任意: **Editor: Move cursor after list marker** に Home などのホットキーを割り当てます。
-4. 任意（Vim ユーザー向け）: **Settings → Editor → Vim key bindings** をオンにしてから、下記の **Vim** の設定を行います。同じキーを設定する Vimrc Support や vim-motions は無効にしてください。
+3. 任意: **Settings → Crystal → Editor → Link titles** で **Auto link title** をオンにします。[Auto Link Title](https://github.com/zolrath/obsidian-auto-link-title) プラグインを使っている場合は、先にそれを無効にしてください。そうしないとリンクが二重に変換されます。
+4. 任意: **Editor: Move cursor after list marker** に Home などのホットキーを割り当てます。
+5. 任意（Vim ユーザー向け）: **Settings → Editor → Vim key bindings** をオンにしてから、下記の **Vim** の設定を行います。同じキーを設定する Vimrc Support や vim-motions は無効にしてください。
 
 ## コマンド
 
@@ -40,6 +42,7 @@
 次の機能は自動で動きます。
 
 - **Auto bullet**: 行頭で入力したスペースまたは Tab が `- ` になります。詳しくは以降のセクションを参照してください。
+- **Auto link title**: URL を貼り付け・ドロップすると `[ページのタイトル](URL)` になります。詳しくは以降の設定と使用例を参照してください。
 - **Vim mode reset**: Vim モードがオンのときに別のペインに移動すると、元のエディターが Normal モードに戻ります。
 - **Vim extras**: **Vim** の設定でオンにすると、表示行単位の `j`/`k`、ヤンクのシステムクリップボード同期、Space リーダーのマッピングが有効になります。
 
@@ -53,6 +56,12 @@
 | **Half-width space** | オン | 半角スペースで自動箇条書きを発動させます。 |
 | **Full-width space** | オン | 全角スペース（例: 日本語 IME がオンの状態で押した Space）で自動箇条書きを発動させます。 |
 | **Tab** | オン | Tab で自動箇条書きを発動させます。既存のリスト項目では、Tab はこれまでどおりインデントします。 |
+
+**Settings → Crystal → Editor**: **Link titles**
+
+| 設定 | デフォルト | 説明 |
+|---|---|---|
+| **Auto link title** | オフ | URL を貼り付け・ドロップすると、まず `[Fetching title…](URL)` を挿入し、ページを取得できたら `[ページのタイトル](URL)` に置き換えます。タイトルはページの `og:title`、なければ `<title>` です。取得できなかったときは URL のまま残ります。テキストを選択して URL を貼り付けると、何も取得せずに `[選択テキスト](URL)` になります。 |
 
 **Settings → Crystal → Editor**: **Vim**（Obsidian 標準の Vim モード用）
 
@@ -206,6 +215,18 @@ See [Projects/Plan](../Projects/Plan.md) and ![](../attachments/image.png).
 [![](https://ogpf.vercel.app/c?url=https://example.com)](https://example.com)
 ```
 
+**Auto link title**（`https://example.com/release-notes` を貼り付けた場合）:
+
+```markdown
+[Fetching title…](https://example.com/release-notes)
+```
+
+は、ページを取得すると次のようになります。
+
+```markdown
+[Release notes](https://example.com/release-notes)
+```
+
 ## 注意とトラブルシューティング
 
 - **自動箇条書きが発動しない場所**:
@@ -218,6 +239,11 @@ See [Projects/Plan](../Projects/Plan.md) and ![](../attachments/image.png).
   - 元に戻す（Undo）で箇条書きは消えますが、直前の入力とまとめて扱われるため、その入力も一緒に取り消されることがあります。
   - IME の確定で入力した全角スペースは、元に戻すのに 1〜2 ステップかかります。
 - **箇条書きが二重に付く**: Auto Bullet プラグインを無効にしてください。
+- **Auto link title が URL をそのまま残す場合**:
+  - Shift を押しながらの貼り付け（Cmd/Ctrl+Shift+V）、画像の URL（`.png`、`.jpg`、`.webp` など）、ファイルのダウンロード（`.pdf`、`.zip`、`.mp4`、Office ファイルなど）
+  - frontmatter、コードブロック、インラインコード
+  - リンク先 `[text](…)` の中、`<…>` の自動リンク、`[[…` の wikilink、参照定義 `[id]: …`、HTML の属性値
+- **Auto link title**: タイトルは少し遅れて入ります。ログインが必要なページや、JavaScript でタイトルを組み立てるページでは、汎用的なタイトルになるか取得できないことがあります。リンクや表を壊す文字（`[`、`]`、`|`、`<`、`>`、バッククォート、`\`）は `\` でエスケープされます。タイトルが届く前に別のノートに移っても、貼り付けたノートは更新されます。リクエストはリンク先のサイトにだけ Obsidian 経由で送られます（第三者のサービスは使いません）。
 - **タイムスタンプ付きの新規ファイルは Vault のルートに作成されます**。**Default location for new notes** の設定には関係ありません。
 - **OGP リンク**: カード画像は `ogpf.vercel.app` が描画するため、ノートが表示されるたびに、入力した URL がそのサービスに送信されます。
 - **Vim のリーダーマッピングが動かない**: Vim key bindings がオンか、コマンドを提供するプラグインが有効かを確認してください。コマンドが読み込まれていないマッピングは、設定画面で赤く表示されます。他のプラグイン（Vimrc Support など）が同じキーを設定していると、そちらが優先されることがあります。

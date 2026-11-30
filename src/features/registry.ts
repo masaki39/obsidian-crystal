@@ -8,6 +8,7 @@ import { DailyNoteWeekday } from './daily-notes/weekday';
 import { DailyDraft } from './daily-notes/draft';
 import { AutoBulletService } from './editor/auto-bullet';
 import { EditorCommands } from './editor/commands';
+import { LinkTitleService } from './editor/link-title';
 import { VimExtensionService } from './editor/vim/service';
 import { GamificationManager } from './gamification/manager';
 import { activateGamificationView, registerGamificationView } from './gamification/register';
@@ -27,6 +28,7 @@ import { PropertyLinkService } from './properties/link';
 import { QuartzService } from './quartz/quartz-service';
 import { OpacityService } from './workspace/opacity';
 import { HomePageCommands } from './workspace/home-page';
+import { SidebarAutoHideService } from './workspace/sidebar-auto-hide';
 import { SidebarFocusCommands } from './workspace/sidebar-focus';
 import { StatusBarOrderService } from './workspace/status-bar-order';
 
@@ -44,6 +46,7 @@ export interface CrystalServices {
 	imagePasteAndDropHandler: ImagePasteAndDropHandler;
 	editorCommands: EditorCommands;
 	autoBulletService: AutoBulletService;
+	linkTitleService: LinkTitleService;
 	vimExtensionService: VimExtensionService;
 	terminalService: TerminalService;
 	marpCommands: MarpCommands;
@@ -55,6 +58,7 @@ export interface CrystalServices {
 	opacityService: OpacityService;
 	gamificationManager: GamificationManager;
 	sidebarFocusCommands: SidebarFocusCommands;
+	sidebarAutoHideService: SidebarAutoHideService;
 	homePageCommands: HomePageCommands;
 	propertyLinkService: PropertyLinkService;
 	propertyColorService: PropertyColorService;
@@ -77,6 +81,7 @@ export function createServices(plugin: CrystalPluginHost, settings: CrystalPlugi
 	const imagePasteAndDropHandler = new ImagePasteAndDropHandler(app, settings, plugin);
 	const editorCommands = new EditorCommands(app, settings, plugin);
 	const autoBulletService = new AutoBulletService(plugin, settings);
+	const linkTitleService = new LinkTitleService(app, plugin, settings);
 	const vimExtensionService = new VimExtensionService(app, plugin, settings);
 	const terminalService = new TerminalService(app);
 	const marpCommands = new MarpCommands(terminalService, settings, plugin);
@@ -89,7 +94,8 @@ export function createServices(plugin: CrystalPluginHost, settings: CrystalPlugi
 	const gamificationManager = new GamificationManager(
 		app, plugin, settings, Math.random, () => activateGamificationView(app)
 	);
-	const sidebarFocusCommands = new SidebarFocusCommands(app, plugin);
+	const sidebarAutoHideService = new SidebarAutoHideService(app, plugin, settings);
+	const sidebarFocusCommands = new SidebarFocusCommands(app, plugin, sidebarAutoHideService);
 	const homePageCommands = new HomePageCommands(app, plugin, settings);
 	const propertyLinkService = new PropertyLinkService(app, plugin, settings);
 	const propertyColorService = new PropertyColorService(app, plugin, settings);
@@ -99,9 +105,9 @@ export function createServices(plugin: CrystalPluginHost, settings: CrystalPlugi
 	return {
 		aiCommands, blueskyService, dailyNotesManager, dailyNoteWeekday, dailyDraft,
 		gyazoService, gyazoImageMigrator, gyazoLocalImageMigrator, gyazoCommands,
-		imagePasteAndDropHandler, editorCommands, autoBulletService, vimExtensionService, terminalService,
+		imagePasteAndDropHandler, editorCommands, autoBulletService, linkTitleService, vimExtensionService, terminalService,
 		marpCommands, marpCursorSync, marpSlideToolbar, quartzService, macroCommands,
-		gitSummaryService, opacityService, gamificationManager, sidebarFocusCommands, homePageCommands,
+		gitSummaryService, opacityService, gamificationManager, sidebarFocusCommands, sidebarAutoHideService, homePageCommands,
 		propertyLinkService, propertyColorService, statusBarOrderService, hackerModeService,
 	};
 }
@@ -123,12 +129,14 @@ export function loadServices(plugin: CrystalPluginHost, s: CrystalServices): voi
 	s.aiCommands.onload();
 	s.editorCommands.onload();
 	s.autoBulletService.onload();
+	s.linkTitleService.onload();
 	s.vimExtensionService.onload();
 	s.macroCommands.onload();
 	s.gitSummaryService.onload();
 	s.opacityService.onload();
 	s.gamificationManager.onload();
 	s.sidebarFocusCommands.onload();
+	s.sidebarAutoHideService.onload();
 	s.homePageCommands.onload();
 	s.propertyLinkService.onload();
 	s.propertyColorService.onload();
@@ -167,6 +175,7 @@ export async function updateServiceSettings(s: CrystalServices, settings: Crysta
 	s.imagePasteAndDropHandler.updateSettings(settings);
 	s.editorCommands.updateSettings(settings);
 	s.autoBulletService.updateSettings(settings);
+	s.linkTitleService.updateSettings(settings);
 	s.vimExtensionService.updateSettings(settings);
 	s.gyazoService.updateSettings(settings);
 	s.marpCommands.updateSettings(settings);
@@ -176,6 +185,7 @@ export async function updateServiceSettings(s: CrystalServices, settings: Crysta
 	s.gitSummaryService.updateSettings(settings);
 	s.gamificationManager.updateSettings(settings);
 	s.homePageCommands.updateSettings(settings);
+	s.sidebarAutoHideService.updateSettings(settings);
 	s.propertyLinkService.updateSettings(settings);
 	s.propertyColorService.updateSettings(settings);
 	s.statusBarOrderService.updateSettings(settings);
