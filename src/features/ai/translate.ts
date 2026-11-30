@@ -1,6 +1,7 @@
 import { Editor, MarkdownView, Notice } from 'obsidian';
 import { AI_KEY_MISSING_NOTICE, type AIService } from './ai-service';
 import { getLineIndent, getPureTextFromLine } from './line-text';
+import { STALE_EDITOR_NOTICE, snapshotLine, snapshotSelection } from '../../shared/editor-snapshot';
 
 export async function translateSelectedText(ai: AIService, editor: Editor, view: MarkdownView): Promise<void> {
 	if (!ai.isAvailable()) {
@@ -22,10 +23,15 @@ export async function translateSelectedText(ai: AIService, editor: Editor, view:
 
 ${selectedText}`;
 
+		const snapshot = snapshotSelection(editor, view);
 		const translatedText = await ai.generateText(prompt);
+		if (snapshot.isStale()) {
+			new Notice(STALE_EDITOR_NOTICE);
+			return;
+		}
 
 		// 選択範囲を翻訳結果で置換
-		editor.replaceSelection(translatedText);
+		editor.replaceRange(translatedText, snapshot.from, snapshot.to);
 		new Notice(`✅ Translated: ${translatedText}`);
 
 	} catch (error) {
@@ -74,22 +80,22 @@ export async function translateAdjacentText(ai: AIService, editor: Editor, view:
 
 ${targetLinePureText}`;
 
+		// 書き込み先（選択範囲、なければカーソル行）を送信前に固定しておく
+		const hasSelection = !!editor.getSelection();
+		const snapshot = hasSelection ? snapshotSelection(editor, view) : snapshotLine(editor, view, currentLine);
 		const translatedText = await ai.generateText(prompt);
+		if (snapshot.isStale()) {
+			new Notice(STALE_EDITOR_NOTICE);
+			return;
+		}
 
-
-		if (editor.getSelection()) {
+		if (hasSelection) {
 			// 選択範囲を翻訳結果で置換
-			editor.replaceSelection(translatedText);
+			editor.replaceRange(translatedText, snapshot.from, snapshot.to);
 		} else {
 			// カーソルのある行を翻訳結果で置換（インデント・リストマーカーは保持）
-			const currentLineText = editor.getLine(currentLine);
-			const indent = getLineIndent(currentLineText);
-			const newLineText = indent + translatedText;
-			editor.replaceRange(
-				newLineText,
-				{ line: currentLine, ch: 0 },
-				{ line: currentLine, ch: currentLineText.length }
-			);
+			const newLineText = getLineIndent(snapshot.text) + translatedText;
+			editor.replaceRange(newLineText, snapshot.from, snapshot.to);
 			editor.setCursor({ line: currentLine, ch: newLineText.length });
 		}
 

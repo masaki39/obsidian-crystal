@@ -2,6 +2,7 @@ import { Editor, MarkdownView, Notice, Plugin, normalizePath } from 'obsidian';
 const fs = require('fs').promises;
 const path = require('path');
 import type { TerminalService } from '../../shared/terminal-service';
+import { shellQuote } from '../../shared/shell';
 import type { CrystalPluginSettings } from '../../settings';
 import { extractImageLinks, wikilinkImageRegex } from './images';
 import { getThemeSetOption } from './options';
@@ -36,7 +37,7 @@ export class MarpExporter {
 			const themeOption = getThemeSetOption(this.settings);
 
 				// Marpコマンドを生成（-- 以降でMarkdownファイルを指定）
-				const marpCommand = `marp -p${themeOption} -o "${outputPath}" -- "${activeFilePath}"`;
+				const marpCommand = `marp -p${themeOption} -o ${shellQuote(outputPath)} -- ${shellQuote(activeFilePath)}`;
 
 			new Notice('⏳ Running Marp preview…');
 			
@@ -78,7 +79,7 @@ export class MarpExporter {
 
 			// Marpエクスポートコマンドを生成
 			const editableOption = (editable && format === 'pptx') ? ' --pptx-editable' : '';
-				const marpCommand = `marp --allow-local-files${editableOption}${themeOption} -o "${outputPath}" -- "${activeFilePath}"`;
+				const marpCommand = `marp --allow-local-files${editableOption}${themeOption} -o ${shellQuote(outputPath)} -- ${shellQuote(activeFilePath)}`;
 			console.log('Executing Marp command:', marpCommand);
 
 			const noticeMessage = (editable && format === 'pptx')
@@ -165,7 +166,7 @@ export class MarpExporter {
 			const mdCopyPath = path.join(outputFolderAbsPath, file.name);
 			const htmlOutputPath = path.join(outputFolderAbsPath, `${file.basename}.html`);
 			const themeOption = getThemeSetOption(this.settings);
-			const marpCommand = `marp --allow-local-files${themeOption} -o "${htmlOutputPath}" -- "${mdCopyPath}"`;
+			const marpCommand = `marp --allow-local-files${themeOption} -o ${shellQuote(htmlOutputPath)} -- ${shellQuote(mdCopyPath)}`;
 
 			new Notice('⏳ Exporting Marp HTML with attachments…');
 
@@ -203,7 +204,7 @@ export class MarpExporter {
 				: `${file.basename}-notes.txt`;
 
 			// Marp notesコマンドを生成
-			const marpCommand = `marp --notes "${activeFilePath}" -o "${outputPath}"`;
+			const marpCommand = `marp --notes -o ${shellQuote(outputPath)} -- ${shellQuote(activeFilePath)}`;
 			console.log('Executing Marp notes command:', marpCommand);
 
 			new Notice('⏳ Exporting Marp presenter notes…');

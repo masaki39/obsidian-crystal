@@ -1,6 +1,7 @@
 import { Editor, MarkdownView, Notice } from 'obsidian';
 import { AI_KEY_MISSING_NOTICE, type AIService } from './ai-service';
 import { getPureTextFromLine } from './line-text';
+import { STALE_EDITOR_NOTICE, snapshotLine } from '../../shared/editor-snapshot';
 
 export async function grammarCheckCurrentLine(ai: AIService, editor: Editor, view: MarkdownView): Promise<void> {
 	if (!ai.isAvailable()) {
@@ -34,13 +35,16 @@ export async function grammarCheckCurrentLine(ai: AIService, editor: Editor, vie
 
 ${pureText}`;
 
+		const snapshot = snapshotLine(editor, view, currentLine);
 		const correctedText = await ai.generateText(prompt);
+		if (snapshot.isStale()) {
+			new Notice(STALE_EDITOR_NOTICE);
+			return;
+		}
 
 		// インデントを保持して校正結果を適用
 		const finalText = indent + correctedText;
-		const lineStart = { line: currentLine, ch: 0 };
-		const lineEnd = { line: currentLine, ch: currentLineText.length };
-		editor.replaceRange(finalText, lineStart, lineEnd);
+		editor.replaceRange(finalText, snapshot.from, snapshot.to);
 
 		new Notice(`✅ Grammar checked: ${correctedText}`);
 

@@ -1,6 +1,7 @@
 import { App, Editor, MarkdownView, Notice } from 'obsidian';
 import { promptForText } from '../../shared/ui/prompt-modal';
 import { AI_KEY_MISSING_NOTICE, type AIService } from './ai-service';
+import { STALE_EDITOR_NOTICE, snapshotDocument, snapshotSelection, viewShowsFile } from '../../shared/editor-snapshot';
 
 async function promptRewriteInstruction(app: App, mode: 'replace' | 'append'): Promise<string | null> {
 	const title = mode === 'append' ? 'Instructions for AI (append)' : 'Instructions for AI (rewrite)';
@@ -60,6 +61,8 @@ ${targetText}`;
 		new Notice('⏳ Rewriting with AI…');
 		const prompt = mode === 'replace' ? basePromptReplace : basePromptAppend;
 
+		const path = view.file?.path;
+		const snapshot = useSelection ? snapshotSelection(editor, view) : snapshotDocument(editor, view);
 		const rewritten = await ai.generateText(prompt);
 
 		if (!rewritten) {
@@ -68,13 +71,18 @@ ${targetText}`;
 		}
 
 		if (mode === 'replace') {
-			if (useSelection) {
-				editor.replaceSelection(rewritten);
-			} else {
-				editor.setValue(rewritten);
+			if (snapshot.isStale()) {
+				new Notice(STALE_EDITOR_NOTICE);
+				return;
 			}
+			editor.replaceRange(rewritten, snapshot.from, snapshot.to);
 			new Notice('✅ Rewrite complete (replaced)');
 		} else {
+			// Appending is safe after edits, but not into a different note.
+			if (!path || !viewShowsFile(view, path)) {
+				new Notice(STALE_EDITOR_NOTICE);
+				return;
+			}
 			const needsBreak = editor.getValue().endsWith('\n') ? '' : '\n';
 			const appendText = `${needsBreak}${rewritten}\n`;
 			editor.replaceRange(appendText, { line: editor.lineCount(), ch: 0 });

@@ -41,7 +41,7 @@ describe('QuartzService', () => {
 	it('reports success only when the sync exits with 0', async () => {
 		const { service, executeCommand } = setup({ quartzPath: '/q' });
 		expect(await service.quartzSync()).toBe(true);
-		expect(executeCommand).toHaveBeenCalledWith('cd "/q" && npx quartz sync');
+		expect(executeCommand).toHaveBeenCalledWith("cd '/q' && npx quartz sync");
 		expect(mockNotice.messages).toEqual(['✅ Quartz Sync executed']);
 	});
 

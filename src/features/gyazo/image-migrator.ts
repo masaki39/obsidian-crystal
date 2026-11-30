@@ -19,9 +19,8 @@ export class GyazoImageMigrator {
 			return;
 		}
 
-		const cursor = editor.getCursor();
-		const content = editor.getValue();
-		const urls = this.collectImageUrls(content);
+		const sourceFile = view.file;
+		const urls = this.collectImageUrls(editor.getValue());
 
 		if (urls.length === 0) {
 			new Notice('⚠️ No image URLs to replace');
@@ -50,16 +49,31 @@ export class GyazoImageMigrator {
 
 		// Replace longest URLs first so shorter URLs that are prefixes of others are not corrupted.
 		const sortedUrls = Array.from(mapping.keys()).sort((a, b) => b.length - a.length);
-		let newContent = content;
-		for (const oldUrl of sortedUrls) {
-			newContent = newContent.split(oldUrl).join(mapping.get(oldUrl)!);
-		}
+		const replaceUrls = (text: string): string => {
+			let result = text;
+			for (const oldUrl of sortedUrls) {
+				result = result.split(oldUrl).join(mapping.get(oldUrl)!);
+			}
+			return result;
+		};
 
-		editor.setValue(newContent);
-		editor.setCursor(cursor);
-		requestAnimationFrame(() => {
-			editor.scrollIntoView({ from: cursor, to: cursor }, true);
-		});
+		// The uploads take a while: apply the replacement to the note as it is
+		// now (not the snapshot from before), so edits made meanwhile survive.
+		if (view.file?.path === sourceFile.path) {
+			const current = editor.getValue();
+			const newContent = replaceUrls(current);
+			if (newContent !== current) {
+				const cursor = editor.getCursor();
+				editor.setValue(newContent);
+				editor.setCursor(cursor);
+				requestAnimationFrame(() => {
+					editor.scrollIntoView({ from: cursor, to: cursor }, true);
+				});
+			}
+		} else {
+			// The view switched to another note: write to the original file instead.
+			await view.app.vault.process(sourceFile, replaceUrls);
+		}
 
 		const summary = failed > 0
 			? `⚠️ Replaced ${mapping.size} image(s) with Gyazo, ${failed} failed`

@@ -116,10 +116,11 @@ export class ImagePasteAndDropHandler {
 		// Second priority: Check for HTML content that should be treated as text
 		const htmlData = clipboardData.getData('text/html');
 		if (htmlData && htmlData.trim()) {
-			// Extract text content from HTML and paste as plain text
-			const tempDiv = document.createElement('div');
-			tempDiv.innerHTML = htmlData;
-			const textContent = tempDiv.textContent || tempDiv.innerText || '';
+			// Extract text content from HTML and paste as plain text.
+			// DOMParser builds an inert document: unlike innerHTML on a live
+			// element, it never loads images or runs handlers such as onerror.
+			const parsed = new DOMParser().parseFromString(htmlData, 'text/html');
+			const textContent = parsed.body?.textContent || '';
 
 			if (textContent.trim()) {
 				event.preventDefault();
