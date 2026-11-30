@@ -1,6 +1,6 @@
 import { isUrlOnlyContext } from '../src/features/editor/link-title-context';
 import {
-	decodeHtmlEntities, detectCharset, escapeLinkText, extractPageTitle, formatLinkTitle, removeSiteName,
+	decodeHtmlEntities, detectCharset, escapeLinkText, extractPageTitle,
 } from '../src/features/editor/link-title-parse';
 import { linkTarget, linkableUrl } from '../src/features/editor/link-title';
 import { isHttpUrl, isImageUrl } from '../src/shared/url';
@@ -35,22 +35,22 @@ describe('url helpers', () => {
 
 describe('extractPageTitle', () => {
 	it('prefers og:title over <title>', () => {
-		const html = '<html><head><title>Fallback</title><meta property="og:title" content="OG &amp; title"><meta property="og:site_name" content="Example"></head></html>';
-		expect(extractPageTitle(html)).toEqual({ title: 'OG & title', siteName: 'Example' });
+		const html = '<html><head><title>Fallback</title><meta property="og:title" content="OG &amp; title"></head></html>';
+		expect(extractPageTitle(html)).toBe('OG & title');
 	});
 
 	it('handles attribute order and quotes', () => {
 		const html = "<head><meta content='Reversed' property='og:title'/></head>";
-		expect(extractPageTitle(html).title).toBe('Reversed');
+		expect(extractPageTitle(html)).toBe('Reversed');
 	});
 
 	it('falls back to <title> and collapses whitespace', () => {
 		const html = '<head><title>\n  Hello\n  &#x4E16;&#30028; </title></head><body><svg><title>no</title></svg></body>';
-		expect(extractPageTitle(html).title).toBe('Hello 世界');
+		expect(extractPageTitle(html)).toBe('Hello 世界');
 	});
 
 	it('ignores titles in the body', () => {
-		expect(extractPageTitle('<head></head><body><svg><title>icon</title></svg></body>').title).toBe('');
+		expect(extractPageTitle('<head></head><body><svg><title>icon</title></svg></body>')).toBe('');
 	});
 });
 
@@ -59,24 +59,8 @@ describe('title formatting', () => {
 		expect(decodeHtmlEntities('&lt;a&gt; &quot;b&quot; &#39;c&#39; &hellip; &unknown;')).toBe('<a> "b" \'c\' … &unknown;');
 	});
 
-	it('removes the site name at either end', () => {
-		expect(removeSiteName('Release notes | Example', 'Example')).toBe('Release notes');
-		expect(removeSiteName('Release notes - Example', 'Example')).toBe('Release notes');
-		expect(removeSiteName('Example: Release notes', 'Example')).toBe('Release notes');
-		expect(removeSiteName('記事タイトル｜サイト', 'サイト')).toBe('記事タイトル');
-		expect(removeSiteName('Example', 'Example')).toBe('Example');
-		expect(removeSiteName('Example-based design', 'Example')).toBe('Example-based design');
-		expect(removeSiteName('Title | Other', 'Example')).toBe('Title | Other');
-	});
-
 	it('escapes brackets for link text', () => {
 		expect(escapeLinkText('[WIP] title')).toBe('\\[WIP\\] title');
-	});
-
-	it('formats with or without site name removal', () => {
-		const page = { title: 'A | Site', siteName: 'Site' };
-		expect(formatLinkTitle(page, { removeSiteName: true })).toBe('A');
-		expect(formatLinkTitle(page, { removeSiteName: false })).toBe('A | Site');
 	});
 
 	it('detects the charset from the header, then meta', () => {

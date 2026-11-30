@@ -3,7 +3,7 @@ import { type App, type Editor, type Plugin, requestUrl } from 'obsidian';
 import type { CrystalPluginSettings } from '../../settings';
 import { isImageUrl, parseHttpUrl } from '../../shared/url';
 import { isUrlOnlyContext } from './link-title-context';
-import { detectCharset, escapeLinkText, extractPageTitle, formatLinkTitle } from './link-title-parse';
+import { detectCharset, escapeLinkText, extractPageTitle } from './link-title-parse';
 
 const PLACEHOLDER_TEXT = 'Fetching title…';
 const FETCH_TIMEOUT_MS = 15000;
@@ -113,7 +113,7 @@ export class LinkTitleService {
 		replaceFirst(editor, placeholder, title ? `[${title}](${target})` : url);
 	}
 
-	/** The formatted title of the page at `url`, or '' if it has none. */
+	/** The title of the page at `url` as link text, or '' if it has none. */
 	private async fetchTitle(url: string): Promise<string> {
 		const response = await withTimeout(requestUrl({ url, method: 'GET', throw: false }), FETCH_TIMEOUT_MS);
 		if (response.status >= 400) return '';
@@ -128,7 +128,7 @@ export class LinkTitleService {
 		} catch {
 			html = new TextDecoder('utf-8').decode(bytes);
 		}
-		return formatLinkTitle(extractPageTitle(html), { removeSiteName: this.settings.autoLinkTitleRemoveSiteName });
+		return escapeLinkText(extractPageTitle(html));
 	}
 }
 

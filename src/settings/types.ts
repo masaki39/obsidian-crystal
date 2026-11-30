@@ -183,8 +183,6 @@ export interface CrystalPluginSettings {
 	autoBulletTab: boolean;
 	/** Pasting or dropping a URL inserts `[page title](url)` (fetches the page). */
 	autoLinkTitleEnabled: boolean;
-	/** Drop the site name (`og:site_name`) from fetched titles, e.g. "Title | Site" → "Title". */
-	autoLinkTitleRemoveSiteName: boolean;
 	/** Vim mode: `j`/`k` move by display line (`gj`/`gk`) in normal and visual mode. */
 	vimDisplayLineMotion: boolean;
 	/** Vim mode: copy unnamed yanks to the system clipboard (`set clipboard=unnamed`). */

@@ -62,7 +62,6 @@ These run automatically:
 | Setting | Default | Description |
 |---|---|---|
 | **Auto link title** | Off | Pasting or dropping a URL inserts `[Fetching title…](URL)` at once, then replaces it with `[page title](URL)`. The title is the page's `og:title`, or its `<title>` if there's none. If the title can't be fetched, the bare URL is left. With text selected, pasting a URL makes `[selected text](URL)` without fetching anything. |
-| **Remove site name** | On | Removes the site's own name (`og:site_name`) from the start or end of the title, for example `Release notes \| Example` → `Release notes`. A title that is only the site name is kept. |
 
 **Settings → Crystal → Editor**: **Vim** (for Obsidian's built-in Vim mode)
 
