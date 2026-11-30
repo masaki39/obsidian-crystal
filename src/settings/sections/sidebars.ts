@@ -31,13 +31,19 @@ export function renderSidebarAutoHideSettings(containerEl: HTMLElement, plugin: 
 			.setDesc('Window width in pixels.')
 			.addText(text => {
 				text.setPlaceholder(String(DEFAULT_SETTINGS[widthKey]))
-					.setValue(String(settings()[widthKey]))
-					.onChange(async (value) => {
-						const parsed = parseInt(value, 10);
-						settings()[widthKey] = Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_SETTINGS[widthKey];
-						await plugin.saveSettings();
-					});
+					.setValue(String(settings()[widthKey]));
 				text.inputEl.type = 'number';
+				// Apply on Enter or when the field loses focus, not on every keystroke,
+				// so half-typed values don't open or close sidebars.
+				text.inputEl.addEventListener('change', async () => {
+					const parsed = parseInt(text.getValue(), 10);
+					if (!Number.isFinite(parsed) || parsed <= 0) {
+						text.setValue(String(settings()[widthKey]));
+						return;
+					}
+					settings()[widthKey] = parsed;
+					await plugin.saveSettings();
+				});
 			}));
 		dependents.push({ setting: width, enabled: () => settings()[toggleKey] });
 	};

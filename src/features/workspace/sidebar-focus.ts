@@ -29,6 +29,9 @@ const CORE_FOCUS_COMMAND: Record<Direction, string> = {
  *   the window is still too narrow closes it, so it stays hidden.
  */
 export class SidebarFocusCommands {
+	/** Sidebars these commands expanded (they were collapsed when focus moved in). */
+	private openedByFocus = new Set<SidebarSide>();
+
 	constructor(private app: App, private plugin: Plugin, private autoHide?: SidebarAutoHide) {}
 
 	private async focusDirection(direction: Direction) {
@@ -40,7 +43,8 @@ export class SidebarFocusCommands {
 			const backToMain = side !== direction;
 			if (backToMain) {
 				await this.focusRoot(workspace.rootSplit);
-				if (this.autoHide?.isNarrow(side)) sidebarOf(workspace, side).collapse();
+				const openedByFocus = this.openedByFocus.delete(side);
+				if (openedByFocus && this.autoHide?.isNarrow(side)) sidebarOf(workspace, side).collapse();
 			}
 			// Otherwise there's nothing further out than the sidebar; no-op.
 			return;
@@ -52,16 +56,21 @@ export class SidebarFocusCommands {
 		if (workspace.activeLeaf && workspace.activeLeaf !== leaf) return;
 
 		// Focus didn't move: we're at the outer edge. Continue into the sidebar.
-		await this.focusRoot(sidebarOf(workspace, direction));
+		const sidebar = sidebarOf(workspace, direction);
+		const wasCollapsed = !!sidebar?.collapsed;
+		if (await this.focusRoot(sidebar) && wasCollapsed) this.openedByFocus.add(direction);
+		else if (!wasCollapsed) this.openedByFocus.delete(direction);
 	}
 
-	private async focusRoot(root: WorkspaceParent | undefined) {
-		if (!root) return;
+	/** Focus the most recent leaf under `root`; false if there is none. */
+	private async focusRoot(root: WorkspaceParent | undefined): Promise<boolean> {
+		if (!root) return false;
 		const { workspace } = this.app;
 		const leaf: WorkspaceLeaf | null = workspace.getMostRecentLeaf(root);
-		if (!leaf) return;
+		if (!leaf) return false;
 		await workspace.revealLeaf(leaf);
 		workspace.setActiveLeaf(leaf, { focus: true });
+		return true;
 	}
 
 	onload() {

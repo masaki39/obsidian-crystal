@@ -3,7 +3,7 @@ import {
 	decodeHtmlEntities, detectCharset, escapeLinkText, extractPageTitle,
 } from '../src/features/editor/link-title-parse';
 import { linkTarget, linkableUrl } from '../src/features/editor/link-title';
-import { isHttpUrl, isImageUrl } from '../src/shared/url';
+import { isHttpUrl, isImageUrl, isNonHtmlFileUrl } from '../src/shared/url';
 
 describe('url helpers', () => {
 	it('accepts only single http(s) URLs', () => {
@@ -25,6 +25,9 @@ describe('url helpers', () => {
 		expect(linkableUrl(' https://example.com/post \n')).toBe('https://example.com/post');
 		expect(linkableUrl('https://example.com/cat.webp')).toBeNull();
 		expect(linkableUrl('hello')).toBeNull();
+		expect(linkableUrl('https://arxiv.org/pdf/1706.03762.pdf')).toBeNull();
+		expect(isNonHtmlFileUrl('https://example.com/a.zip?dl=1')).toBe(true);
+		expect(isNonHtmlFileUrl('https://example.com/docs/')).toBe(false);
 	});
 
 	it('linkTarget escapes only unbalanced parentheses', () => {
@@ -37,6 +40,10 @@ describe('extractPageTitle', () => {
 	it('prefers og:title over <title>', () => {
 		const html = '<html><head><title>Fallback</title><meta property="og:title" content="OG &amp; title"></head></html>';
 		expect(extractPageTitle(html)).toBe('OG & title');
+	});
+
+	it('keeps a > inside a quoted attribute', () => {
+		expect(extractPageTitle('<head><meta property="og:title" content="A > B"></head>')).toBe('A > B');
 	});
 
 	it('handles attribute order and quotes', () => {
@@ -61,6 +68,9 @@ describe('title formatting', () => {
 
 	it('escapes brackets for link text', () => {
 		expect(escapeLinkText('[WIP] title')).toBe('\\[WIP\\] title');
+		expect(escapeLinkText('A | B')).toBe('A \\| B');
+		expect(escapeLinkText('C:\\path\\')).toBe('C:\\\\path\\\\');
+		expect(escapeLinkText('Use <div> and `code`')).toBe('Use \\<div\\> and \\`code\\`');
 	});
 
 	it('detects the charset from the header, then meta', () => {

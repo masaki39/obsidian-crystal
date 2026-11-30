@@ -39,6 +39,11 @@ describe('decideSidebarAction', () => {
 		expect(run(steps, { reopenManual: true })).toEqual([null, null, 'expand']);
 	});
 
+	it('treats a sidebar reopened while narrow as the user\'s', () => {
+		// Auto-collapsed, opened by hand (seen open on a resize), then closed by hand.
+		expect(run([[1200, false], [900, false], [850, false], [1100, true]])).toEqual([null, 'collapse', null, null]);
+	});
+
 	it('does nothing when already in the target state', () => {
 		expect(run([[1200, false], [900, true], [1100, false]])).toEqual([null, null, null]);
 	});

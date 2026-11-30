@@ -36,7 +36,8 @@ export function decideSidebarAction(
 		if (state.wasNarrow !== true && !input.collapsed) {
 			return { action: 'collapse', state: { wasNarrow: true, autoCollapsed: true } };
 		}
-		return { action: null, state: { ...state, wasNarrow: true } };
+		// Seen open while narrow: the user opened it, so a later close is theirs.
+		return { action: null, state: { wasNarrow: true, autoCollapsed: input.collapsed && state.autoCollapsed } };
 	}
 
 	const widened = state.wasNarrow === true;

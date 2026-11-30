@@ -240,10 +240,10 @@ becomes, once the page is fetched,
   - A full-width space entered through IME confirmation takes one or two undo steps.
 - **Bullets appear twice**: disable the Auto Bullet plugin.
 - **Where auto link title leaves the URL as is**:
-  - Shift+paste (Cmd/Ctrl+Shift+V), and image URLs (`.png`, `.jpg`, `.webp`, …)
+  - Shift+paste (Cmd/Ctrl+Shift+V), image URLs (`.png`, `.jpg`, `.webp`, …), and file downloads (`.pdf`, `.zip`, `.mp4`, Office files, …)
   - frontmatter, code blocks, inline code
   - inside a link target `[text](…)`, an `<…>` autolink, a `[[…` wikilink, a reference definition `[id]: …`, or an HTML attribute
-- **Auto link title**: the title arrives after a moment. Pages that need a login, or that build their title with JavaScript, may give a generic title or none. Brackets in titles are escaped (`\[`, `\]`). Each paste sends a request to the linked site only, through Obsidian (no third-party service).
+- **Auto link title**: the title arrives after a moment. Pages that need a login, or that build their title with JavaScript, may give a generic title or none. Characters that would break the link or a table are escaped with `\`: `[`, `]`, `|`, `<`, `>`, backticks and `\` itself. If you switch to another note before the title arrives, the note you pasted into is still updated. Each paste sends a request to the linked site only, through Obsidian (no third-party service).
 - **New timestamp files go to the vault root**, whatever your **Default location for new notes** setting is.
 - **OGP links**: the card image is rendered by `ogpf.vercel.app`, so the URL you enter is sent to that service whenever the note is displayed.
 - **A Vim leader mapping does nothing**: check that Vim key bindings are on and that the command's plugin is enabled. A mapping whose command isn't loaded is shown in red in the settings. A key that another plugin maps too (for example Vimrc Support) may win.

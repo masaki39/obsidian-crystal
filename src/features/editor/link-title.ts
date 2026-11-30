@@ -1,17 +1,19 @@
 import { EditorView } from '@codemirror/view';
-import { type App, type Editor, type Plugin, requestUrl } from 'obsidian';
+import { type App, type Editor, type MarkdownFileInfo, type Plugin, type TFile, requestUrl } from 'obsidian';
 import type { CrystalPluginSettings } from '../../settings';
-import { isImageUrl, parseHttpUrl } from '../../shared/url';
+import { isImageUrl, isNonHtmlFileUrl, parseHttpUrl } from '../../shared/url';
 import { isUrlOnlyContext } from './link-title-context';
 import { detectCharset, escapeLinkText, extractPageTitle } from './link-title-parse';
 
 const PLACEHOLDER_TEXT = 'Fetching title…';
 const FETCH_TIMEOUT_MS = 15000;
+/** Cmd/Ctrl+Shift+V followed by a paste within this time is a plain paste. */
+const PLAIN_PASTE_WINDOW_MS = 1000;
 
-/** The URL to link to if `text` is one http(s) URL that isn't an image, else null. */
+/** The URL to link to if `text` is one http(s) URL that isn't an image or a file download, else null. */
 export function linkableUrl(text: string): string | null {
 	const trimmed = text.trim();
-	if (!parseHttpUrl(trimmed) || isImageUrl(trimmed)) return null;
+	if (!parseHttpUrl(trimmed) || isImageUrl(trimmed) || isNonHtmlFileUrl(trimmed)) return null;
 	return trimmed;
 }
 
@@ -36,8 +38,8 @@ export function linkTarget(url: string): string {
  * event `defaultPrevented`) there first, so the two never both act.
  */
 export class LinkTitleService {
-	/** Shift is down in an editor (so Cmd/Ctrl+Shift+V is a plain paste). */
-	private shiftHeld = false;
+	/** When Cmd/Ctrl+Shift+V was last pressed in an editor (plain paste). */
+	private plainPasteAt = 0;
 	/** A drag started inside an editor (moving text, not dropping a new URL). */
 	private internalDrag = false;
 
@@ -49,20 +51,23 @@ export class LinkTitleService {
 
 	onload() {
 		const { workspace } = this.app;
-		this.plugin.registerEvent(workspace.on('editor-paste', (evt, editor) => this.handlePaste(evt, editor)));
-		this.plugin.registerEvent(workspace.on('editor-drop', (evt, editor) => this.handleDrop(evt, editor)));
+		this.plugin.registerEvent(workspace.on('editor-paste', (evt, editor, info) => this.handlePaste(evt, editor, info)));
+		this.plugin.registerEvent(workspace.on('editor-drop', (evt, editor, info) => this.handleDrop(evt, editor, info)));
 		// Editor-level DOM handlers work in pop-out windows too and are removed on unload.
 		this.plugin.registerEditorExtension(EditorView.domEventHandlers({
-			keydown: (evt) => { this.shiftHeld = evt.shiftKey; return false; },
-			keyup: (evt) => { if (evt.key === 'Shift') this.shiftHeld = false; return false; },
-			blur: () => { this.shiftHeld = false; return false; },
+			keydown: (evt) => {
+				if (evt.shiftKey && (evt.metaKey || evt.ctrlKey) && evt.key.toLowerCase() === 'v') this.plainPasteAt = Date.now();
+				return false;
+			},
 			dragstart: () => { this.internalDrag = true; return false; },
 			dragend: () => { this.internalDrag = false; return false; },
 		}));
 	}
 
-	private handlePaste(evt: ClipboardEvent, editor: Editor) {
-		if (!this.settings.autoLinkTitleEnabled || evt.defaultPrevented || this.shiftHeld) return;
+	private handlePaste(evt: ClipboardEvent, editor: Editor, info: MarkdownFileInfo) {
+		const plainPaste = Date.now() - this.plainPasteAt < PLAIN_PASTE_WINDOW_MS;
+		this.plainPasteAt = 0;
+		if (!this.settings.autoLinkTitleEnabled || evt.defaultPrevented || plainPaste) return;
 		const url = linkableUrl(evt.clipboardData?.getData('text/plain') ?? '');
 		if (!url) return;
 		const offset = editor.posToOffset(editor.getCursor('from'));
@@ -74,10 +79,10 @@ export class LinkTitleService {
 			editor.replaceSelection(`[${escapeLinkText(selection)}](${linkTarget(url)})`);
 			return;
 		}
-		this.insertWithTitle(editor, url);
+		this.insertWithTitle(editor, info, url);
 	}
 
-	private handleDrop(evt: DragEvent, editor: Editor) {
+	private handleDrop(evt: DragEvent, editor: Editor, info: MarkdownFileInfo) {
 		const dragged = this.internalDrag;
 		this.internalDrag = false;
 		if (!this.settings.autoLinkTitleEnabled || evt.defaultPrevented || dragged) return;
@@ -96,13 +101,18 @@ export class LinkTitleService {
 
 		evt.preventDefault();
 		editor.setCursor(editor.offsetToPos(offset));
-		this.insertWithTitle(editor, url);
+		this.insertWithTitle(editor, info, url);
 	}
 
-	private async insertWithTitle(editor: Editor, url: string) {
+	private async insertWithTitle(editor: Editor, info: MarkdownFileInfo, url: string) {
 		const target = linkTarget(url);
 		const placeholder = `[${PLACEHOLDER_TEXT}](${target})`;
-		editor.replaceSelection(placeholder);
+		const file = info.file;
+		// Only at the main cursor: with several cursors, replaceSelection would
+		// insert a placeholder at each one and leave all but one behind.
+		const from = editor.getCursor('from');
+		editor.replaceRange(placeholder, from, editor.getCursor('to'));
+		editor.setCursor(editor.offsetToPos(editor.posToOffset(from) + placeholder.length));
 
 		let title = '';
 		try {
@@ -110,7 +120,21 @@ export class LinkTitleService {
 		} catch (error) {
 			console.debug('Crystal: could not fetch link title', url, error);
 		}
-		replaceFirst(editor, placeholder, title ? `[${title}](${target})` : url);
+		const replacement = title ? `[${title}](${target})` : url;
+		// The editor may show another note by now: then fix the note on disk.
+		if (info.file === file && replaceFirst(editor, placeholder, replacement)) return;
+		if (file) await this.replaceInFile(file, placeholder, replacement);
+	}
+
+	private async replaceInFile(file: TFile, placeholder: string, replacement: string) {
+		try {
+			await this.app.vault.process(file, text => {
+				const index = text.indexOf(placeholder);
+				return index < 0 ? text : text.slice(0, index) + replacement + text.slice(index + placeholder.length);
+			});
+		} catch (error) {
+			console.debug('Crystal: could not update link title in', file.path, error);
+		}
 	}
 
 	/** The title of the page at `url` as link text, or '' if it has none. */
@@ -132,11 +156,12 @@ export class LinkTitleService {
 	}
 }
 
-/** Replace the first occurrence of `search` in the note; no-op if it's gone (e.g. the user deleted it). */
-function replaceFirst(editor: Editor, search: string, replacement: string) {
+/** Replace the first occurrence of `search` in the editor; false if it isn't there. */
+function replaceFirst(editor: Editor, search: string, replacement: string): boolean {
 	const index = editor.getValue().indexOf(search);
-	if (index < 0) return;
+	if (index < 0) return false;
 	editor.replaceRange(replacement, editor.offsetToPos(index), editor.offsetToPos(index + search.length));
+	return true;
 }
 
 function headerValue(headers: Record<string, string>, name: string): string | undefined {

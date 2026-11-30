@@ -16,6 +16,14 @@ export function isHttpUrl(text: string): boolean {
 
 const IMAGE_EXTENSION = /\.(png|jpe?g|gif|webp|avif|svg|bmp|ico|tiff?|heic)$/i;
 
+const NON_HTML_FILE_EXTENSION = /\.(pdf|zip|gz|tgz|tar|7z|rar|bz2|xz|dmg|pkg|exe|msi|apk|iso|img|mp4|m4v|mov|avi|mkv|webm|mp3|m4a|wav|flac|ogg|aac|docx?|xlsx?|pptx?|epub)$/i;
+
+/** True for http(s) URLs that point at a download (PDF, archive, media, Office file), not a web page. */
+export function isNonHtmlFileUrl(text: string): boolean {
+	const url = parseHttpUrl(text);
+	return !!url && NON_HTML_FILE_EXTENSION.test(url.pathname);
+}
+
 /** True for http(s) URLs whose path ends in an image file extension. */
 export function isImageUrl(text: string): boolean {
 	const url = parseHttpUrl(text);

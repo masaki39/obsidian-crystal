@@ -48,7 +48,8 @@ export function extractPageTitle(html: string): string {
 	const head = headEnd >= 0 ? html.slice(0, headEnd) : html;
 
 	const meta: Record<string, string> = {};
-	for (const tag of head.match(/<meta\b[^>]*>/gi) ?? []) {
+	// Quoted attribute values may contain `>`.
+	for (const tag of head.match(/<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi) ?? []) {
 		const attributes = parseAttributes(tag);
 		const key = (attributes.property ?? attributes.name ?? '').toLowerCase();
 		if (key && attributes.content !== undefined && !(key in meta)) meta[key] = attributes.content;
@@ -60,9 +61,13 @@ export function extractPageTitle(html: string): string {
 	return titleTag ? normalize(titleTag[1]) : '';
 }
 
-/** Escape characters that would end Markdown link text early. */
+/**
+ * Escape characters that would break Markdown link text: brackets (end the
+ * text early), `|` (splits a table cell), `<` / `>` (raw HTML), backticks
+ * (inline code) and the backslash itself.
+ */
 export function escapeLinkText(text: string): string {
-	return text.replace(/([[\]])/g, '\\$1');
+	return text.replace(/([\\[\]|<>`])/g, '\\$1');
 }
 
 /**
