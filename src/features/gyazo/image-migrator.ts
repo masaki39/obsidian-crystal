@@ -1,5 +1,6 @@
-import { Editor, MarkdownView, Notice } from 'obsidian';
+import { Editor, MarkdownView, Notice, TFile } from 'obsidian';
 import type { GyazoService } from './service';
+import { viewStillShows } from '../../shared/editor-snapshot';
 
 /**
  * Scans the active note for external image URLs, re-uploads them to Gyazo,
@@ -59,7 +60,7 @@ export class GyazoImageMigrator {
 
 		// The uploads take a while: apply the replacement to the note as it is
 		// now (not the snapshot from before), so edits made meanwhile survive.
-		if (view.file?.path === sourceFile.path) {
+		if (viewStillShows(view, sourceFile)) {
 			const current = editor.getValue();
 			const newContent = replaceUrls(current);
 			if (newContent !== current) {
@@ -71,8 +72,17 @@ export class GyazoImageMigrator {
 				});
 			}
 		} else {
-			// The view switched to another note: write to the original file instead.
-			await view.app.vault.process(sourceFile, replaceUrls);
+			// The view was closed or switched to another note: write to the original file instead.
+			try {
+				if (!(view.app.vault.getAbstractFileByPath(sourceFile.path) instanceof TFile)) {
+					throw new Error('the note no longer exists');
+				}
+				await view.app.vault.process(sourceFile, replaceUrls);
+			} catch (error) {
+				console.error('Failed to write Gyazo URLs to the note:', error);
+				new Notice(`❌ Uploaded to Gyazo, but could not update ${sourceFile.basename}: ${error.message}`);
+				return;
+			}
 		}
 
 		const summary = failed > 0

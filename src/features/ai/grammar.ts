@@ -37,14 +37,15 @@ ${pureText}`;
 
 		const snapshot = snapshotLine(editor, view, currentLine);
 		const correctedText = await ai.generateText(prompt);
-		if (snapshot.isStale()) {
+		const range = snapshot.resolve();
+		if (!range) {
 			new Notice(STALE_EDITOR_NOTICE);
 			return;
 		}
 
 		// インデントを保持して校正結果を適用
 		const finalText = indent + correctedText;
-		editor.replaceRange(finalText, snapshot.from, snapshot.to);
+		editor.replaceRange(finalText, range.from, range.to);
 
 		new Notice(`✅ Grammar checked: ${correctedText}`);
 

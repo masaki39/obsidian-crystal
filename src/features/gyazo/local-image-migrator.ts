@@ -1,5 +1,6 @@
 import { App, Editor, MarkdownView, Notice, TFile } from 'obsidian';
 import { GyazoService, EXTENSION_TO_MIME } from './service';
+import { viewStillShows } from '../../shared/editor-snapshot';
 
 const IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg']);
 
@@ -58,7 +59,8 @@ export class GyazoLocalImageMigrator {
 		// note as it is now (not the snapshot from before) to keep edits made
 		// meanwhile. Through the editor when it still shows the note (preserves
 		// unsaved edits and cursor), otherwise through the vault.
-		if (view.file?.path === sourceFile.path) {
+		// If this fails, stop before trashing anything so the note's embeds keep working.
+		if (viewStillShows(view, sourceFile)) {
 			const current = editor.getValue();
 			const rewritten = this.rewriteReferences(current, sourceFile.path, uploaded);
 			if (rewritten !== current) {
@@ -70,7 +72,16 @@ export class GyazoLocalImageMigrator {
 				});
 			}
 		} else {
-			await this.app.vault.process(sourceFile, data => this.rewriteReferences(data, sourceFile.path, uploaded));
+			try {
+				if (!(this.app.vault.getAbstractFileByPath(sourceFile.path) instanceof TFile)) {
+					throw new Error('the note no longer exists');
+				}
+				await this.app.vault.process(sourceFile, data => this.rewriteReferences(data, sourceFile.path, uploaded));
+			} catch (error) {
+				console.error('Failed to rewrite the note after Gyazo upload:', error);
+				new Notice(`❌ Uploaded to Gyazo, but could not update ${sourceFile.basename}; local images were kept: ${error.message}`);
+				return;
+			}
 		}
 
 		// 2. Rewrite references in every other note that points to a migrated image

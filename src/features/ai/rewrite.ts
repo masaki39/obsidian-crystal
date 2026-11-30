@@ -1,7 +1,9 @@
 import { App, Editor, MarkdownView, Notice } from 'obsidian';
 import { promptForText } from '../../shared/ui/prompt-modal';
 import { AI_KEY_MISSING_NOTICE, type AIService } from './ai-service';
-import { STALE_EDITOR_NOTICE, snapshotDocument, snapshotSelection, viewShowsFile } from '../../shared/editor-snapshot';
+import {
+	MULTI_SELECTION_NOTICE, STALE_EDITOR_NOTICE, hasMultipleSelections, snapshotDocument, snapshotSelection, viewStillShows,
+} from '../../shared/editor-snapshot';
 
 async function promptRewriteInstruction(app: App, mode: 'replace' | 'append'): Promise<string | null> {
 	const title = mode === 'append' ? 'Instructions for AI (append)' : 'Instructions for AI (rewrite)';
@@ -34,6 +36,10 @@ export async function rewriteWithInstruction(app: App, ai: AIService, editor: Ed
 
 	const selection = editor.getSelection();
 	const useSelection = !!selection && selection.trim().length > 0;
+	if (useSelection && hasMultipleSelections(editor)) {
+		new Notice(MULTI_SELECTION_NOTICE);
+		return;
+	}
 	const targetText = useSelection ? selection : editor.getValue();
 
 	if (!targetText.trim()) {
@@ -61,7 +67,7 @@ ${targetText}`;
 		new Notice('⏳ Rewriting with AI…');
 		const prompt = mode === 'replace' ? basePromptReplace : basePromptAppend;
 
-		const path = view.file?.path;
+		const file = view.file;
 		const snapshot = useSelection ? snapshotSelection(editor, view) : snapshotDocument(editor, view);
 		const rewritten = await ai.generateText(prompt);
 
@@ -71,15 +77,16 @@ ${targetText}`;
 		}
 
 		if (mode === 'replace') {
-			if (snapshot.isStale()) {
+			const range = snapshot.resolve();
+			if (!range) {
 				new Notice(STALE_EDITOR_NOTICE);
 				return;
 			}
-			editor.replaceRange(rewritten, snapshot.from, snapshot.to);
+			editor.replaceRange(rewritten, range.from, range.to);
 			new Notice('✅ Rewrite complete (replaced)');
 		} else {
 			// Appending is safe after edits, but not into a different note.
-			if (!path || !viewShowsFile(view, path)) {
+			if (!viewStillShows(view, file)) {
 				new Notice(STALE_EDITOR_NOTICE);
 				return;
 			}

@@ -6,3 +6,12 @@
 export function shellQuote(value: string): string {
 	return `'${value.replace(/'/g, `'\\''`)}'`;
 }
+
+/**
+ * Expand a leading `~` or `$HOME` / `${HOME}` in a path from settings. Quoting
+ * stops the shell from expanding them, so settings that relied on it keep
+ * working. Other variables are not expanded.
+ */
+export function expandHome(path: string | undefined, home: string = require('os').homedir()): string {
+	return (path ?? '').replace(/^(?:~|\$HOME|\$\{HOME\})(?=\/|$)/, () => home);
+}
