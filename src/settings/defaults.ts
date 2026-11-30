@@ -94,6 +94,8 @@ export const DEFAULT_SETTINGS: CrystalPluginSettings = {
 	autoBulletHalfWidthSpace: true,
 	autoBulletFullWidthSpace: true,
 	autoBulletTab: true,
+	autoLinkTitleEnabled: false,
+	autoLinkTitleRemoveSiteName: true,
 	vimDisplayLineMotion: false,
 	vimYankToClipboard: false,
 	vimYankHighlight: true,

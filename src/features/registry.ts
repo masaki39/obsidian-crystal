@@ -8,6 +8,7 @@ import { DailyNoteWeekday } from './daily-notes/weekday';
 import { DailyDraft } from './daily-notes/draft';
 import { AutoBulletService } from './editor/auto-bullet';
 import { EditorCommands } from './editor/commands';
+import { LinkTitleService } from './editor/link-title';
 import { VimExtensionService } from './editor/vim/service';
 import { GamificationManager } from './gamification/manager';
 import { activateGamificationView, registerGamificationView } from './gamification/register';
@@ -44,6 +45,7 @@ export interface CrystalServices {
 	imagePasteAndDropHandler: ImagePasteAndDropHandler;
 	editorCommands: EditorCommands;
 	autoBulletService: AutoBulletService;
+	linkTitleService: LinkTitleService;
 	vimExtensionService: VimExtensionService;
 	terminalService: TerminalService;
 	marpCommands: MarpCommands;
@@ -77,6 +79,7 @@ export function createServices(plugin: CrystalPluginHost, settings: CrystalPlugi
 	const imagePasteAndDropHandler = new ImagePasteAndDropHandler(app, settings, plugin);
 	const editorCommands = new EditorCommands(app, settings, plugin);
 	const autoBulletService = new AutoBulletService(plugin, settings);
+	const linkTitleService = new LinkTitleService(app, plugin, settings);
 	const vimExtensionService = new VimExtensionService(app, plugin, settings);
 	const terminalService = new TerminalService(app);
 	const marpCommands = new MarpCommands(terminalService, settings, plugin);
@@ -99,7 +102,7 @@ export function createServices(plugin: CrystalPluginHost, settings: CrystalPlugi
 	return {
 		aiCommands, blueskyService, dailyNotesManager, dailyNoteWeekday, dailyDraft,
 		gyazoService, gyazoImageMigrator, gyazoLocalImageMigrator, gyazoCommands,
-		imagePasteAndDropHandler, editorCommands, autoBulletService, vimExtensionService, terminalService,
+		imagePasteAndDropHandler, editorCommands, autoBulletService, linkTitleService, vimExtensionService, terminalService,
 		marpCommands, marpCursorSync, marpSlideToolbar, quartzService, macroCommands,
 		gitSummaryService, opacityService, gamificationManager, sidebarFocusCommands, homePageCommands,
 		propertyLinkService, propertyColorService, statusBarOrderService, hackerModeService,
@@ -123,6 +126,7 @@ export function loadServices(plugin: CrystalPluginHost, s: CrystalServices): voi
 	s.aiCommands.onload();
 	s.editorCommands.onload();
 	s.autoBulletService.onload();
+	s.linkTitleService.onload();
 	s.vimExtensionService.onload();
 	s.macroCommands.onload();
 	s.gitSummaryService.onload();
@@ -167,6 +171,7 @@ export async function updateServiceSettings(s: CrystalServices, settings: Crysta
 	s.imagePasteAndDropHandler.updateSettings(settings);
 	s.editorCommands.updateSettings(settings);
 	s.autoBulletService.updateSettings(settings);
+	s.linkTitleService.updateSettings(settings);
 	s.vimExtensionService.updateSettings(settings);
 	s.gyazoService.updateSettings(settings);
 	s.marpCommands.updateSettings(settings);

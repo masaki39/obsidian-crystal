@@ -27,5 +27,25 @@ export function renderEditorSection(containerEl: HTMLElement, app: App, plugin: 
 	);
 	refreshTriggers();
 
+	const linkTitle = settingGroup(containerEl, 'Link titles');
+	const linkTitleOptions: Setting[] = [];
+	const refreshLinkTitleOptions = () => linkTitleOptions.forEach(setting => setting.setDisabled(!plugin.settings.autoLinkTitleEnabled));
+
+	addSetting(linkTitle, setting => setting
+		.setName('Auto link title')
+		.setDesc('Paste or drop a URL to insert [page title](URL). The page is downloaded from its own site to read the title. With text selected, the selection becomes the title. Not applied to image URLs, code, existing links, or Shift+paste. Disable the Auto Link Title plugin if you use it.')
+		.addToggle(toggle => toggle
+			.setValue(plugin.settings.autoLinkTitleEnabled)
+			.onChange(async (value) => {
+				plugin.settings.autoLinkTitleEnabled = value;
+				await plugin.saveSettings();
+				refreshLinkTitleOptions();
+			})));
+
+	linkTitleOptions.push(
+		toggleSetting(linkTitle, plugin, 'Remove site name', 'Drop the site name from titles, e.g. "Release notes | Example" becomes "Release notes". Uses the name the page declares (og:site_name).', 'autoLinkTitleRemoveSiteName'),
+	);
+	refreshLinkTitleOptions();
+
 	renderVimSettings(containerEl, app, plugin);
 }

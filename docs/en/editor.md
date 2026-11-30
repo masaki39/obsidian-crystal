@@ -2,7 +2,7 @@
 
 # Editor
 
-Small editing helpers: timestamped notes, link copying, sub/superscript, link cleanup, OGP link cards, rule-based file organizing, Cosense-style auto bullets, and Vim mode extras.
+Small editing helpers: timestamped notes, link copying, sub/superscript, link cleanup, OGP link cards, page titles for pasted URLs, rule-based file organizing, Cosense-style auto bullets, and Vim mode extras.
 
 [← Back to the documentation index](README.md)
 
@@ -11,13 +11,15 @@ Small editing helpers: timestamped notes, link copying, sub/superscript, link cl
 - No setup for most commands.
 - **Editor: Organize file with prefix and tags** needs at least one rule in **Settings → Crystal → File rules**.
 - **Editor: Insert OGP link** uses the external image service `ogpf.vercel.app`. See [Network use & privacy](../../README.md#network-use--privacy).
+- **Auto link title** downloads the page at each URL you paste or drop, from the site itself. It's off by default.
 
 ## Quick setup
 
 1. Auto bullet is on by default. Type a space at the start of a line to try it.
 2. If you use the [Auto Bullet](https://github.com/takitsuba/obsidian-auto-bullet) plugin, disable it or turn off **Auto bullet** here. Otherwise bullets are added twice.
-3. Optional: assign a hotkey such as Home to **Editor: Move cursor after list marker**.
-4. Optional, for Vim users: turn on **Settings → Editor → Vim key bindings**, then set up the **Vim** settings below. Disable Vimrc Support or vim-motions if they set the same keys.
+3. Optional: turn on **Auto link title** in **Settings → Crystal → Editor → Link titles**. If you use the [Auto Link Title](https://github.com/zolrath/obsidian-auto-link-title) plugin, disable it first, or links are converted twice.
+4. Optional: assign a hotkey such as Home to **Editor: Move cursor after list marker**.
+5. Optional, for Vim users: turn on **Settings → Editor → Vim key bindings**, then set up the **Vim** settings below. Disable Vimrc Support or vim-motions if they set the same keys.
 
 ## Commands
 
@@ -40,6 +42,7 @@ Small editing helpers: timestamped notes, link copying, sub/superscript, link cl
 These run automatically:
 
 - **Auto bullet**: a space or Tab typed at the start of a line becomes `- `. Details are in the next sections.
+- **Auto link title**: pasting or dropping a URL inserts `[page title](URL)`. Details are in the settings and examples below.
 - **Vim mode reset**: when Vim mode is on and you move to another pane, the editor you left goes back to Normal mode.
 - **Vim extras**: display-line `j`/`k`, yank to the system clipboard, and Space-leader mappings, when turned on in the **Vim** settings.
 
@@ -53,6 +56,13 @@ These run automatically:
 | **Half-width space** | On | Lets a half-width space trigger auto bullet. |
 | **Full-width space** | On | Lets a full-width space trigger auto bullet, for example Space with a Japanese IME on. |
 | **Tab** | On | Lets Tab trigger auto bullet. Tab on an existing list item still indents it. |
+
+**Settings → Crystal → Editor**: **Link titles**
+
+| Setting | Default | Description |
+|---|---|---|
+| **Auto link title** | Off | Pasting or dropping a URL inserts `[Fetching title…](URL)` at once, then replaces it with `[page title](URL)`. The title is the page's `og:title`, or its `<title>` if there's none. If the title can't be fetched, the bare URL is left. With text selected, pasting a URL makes `[selected text](URL)` without fetching anything. |
+| **Remove site name** | On | Removes the site's own name (`og:site_name`) from the start or end of the title, for example `Release notes \| Example` → `Release notes`. A title that is only the site name is kept. |
 
 **Settings → Crystal → Editor**: **Vim** (for Obsidian's built-in Vim mode)
 
@@ -206,6 +216,18 @@ See [Projects/Plan](../Projects/Plan.md) and ![](../attachments/image.png).
 [![](https://ogpf.vercel.app/c?url=https://example.com)](https://example.com)
 ```
 
+**Auto link title**, pasting `https://example.com/release-notes`:
+
+```markdown
+[Fetching title…](https://example.com/release-notes)
+```
+
+becomes, once the page is fetched,
+
+```markdown
+[Release notes](https://example.com/release-notes)
+```
+
 ## Notes and troubleshooting
 
 - **Where auto bullet doesn't trigger**:
@@ -218,6 +240,11 @@ See [Projects/Plan](../Projects/Plan.md) and ![](../attachments/image.png).
   - Undo removes the bullet, but it's grouped with your previous input, so that input may be undone too.
   - A full-width space entered through IME confirmation takes one or two undo steps.
 - **Bullets appear twice**: disable the Auto Bullet plugin.
+- **Where auto link title leaves the URL as is**:
+  - Shift+paste (Cmd/Ctrl+Shift+V), and image URLs (`.png`, `.jpg`, `.webp`, …)
+  - frontmatter, code blocks, inline code
+  - inside a link target `[text](…)`, an `<…>` autolink, a `[[…` wikilink, a reference definition `[id]: …`, or an HTML attribute
+- **Auto link title**: the title arrives after a moment. Pages that need a login, or that build their title with JavaScript, may give a generic title or none. Brackets in titles are escaped (`\[`, `\]`). Each paste sends a request to the linked site only, through Obsidian (no third-party service).
 - **New timestamp files go to the vault root**, whatever your **Default location for new notes** setting is.
 - **OGP links**: the card image is rendered by `ogpf.vercel.app`, so the URL you enter is sent to that service whenever the note is displayed.
 - **A Vim leader mapping does nothing**: check that Vim key bindings are on and that the command's plugin is enabled. A mapping whose command isn't loaded is shown in red in the settings. A key that another plugin maps too (for example Vimrc Support) may win.
