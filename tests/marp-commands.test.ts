@@ -55,7 +55,7 @@ describe('MarpCommands theme handling', () => {
 	it('normalizes configured theme directory before building option', () => {
 		const { marpCommands } = createCommands({ marpThemePath: 'Slides\\themes  ' });
 		const option = (marpCommands as any).getThemeSetOption();
-		expect(option).toBe(' --theme-set "Slides/themes"');
+		expect(option).toBe(" --theme-set 'Slides/themes'");
 	});
 
 	it('inserts option separator when building preview command', async () => {
@@ -73,7 +73,7 @@ describe('MarpCommands theme handling', () => {
 
 		expect(terminal.executeCommand).toHaveBeenCalledTimes(1);
 		expect(terminal.executeCommand).toHaveBeenCalledWith(
-			'marp -p --theme-set "Slides/themes" -o "Slides/marp-preview.html" -- "Slides/example.md"'
+			"marp -p --theme-set 'Slides/themes' -o 'Slides/marp-preview.html' -- 'Slides/example.md'"
 		);
 	});
 });

@@ -3,6 +3,7 @@ const { shell } = require('electron');
 const http = require('http');
 import type { ChildProcess } from 'child_process';
 import type { TerminalService } from '../../shared/terminal-service';
+import { shellQuote } from '../../shared/shell';
 import type { CrystalPluginSettings } from '../../settings';
 import { getThemeSetOption } from './options';
 import { MARP_SERVER_ORIGIN, findMarpViewerLeaf, findMarpViewerLeaves, pageUrlForFile } from './server-url';
@@ -75,7 +76,7 @@ export class MarpServer {
 			const themeOption = getThemeSetOption(this.settings);
 
 			// Marpサーバーコマンドを生成
-				const marpCommand = `marp -s --allow-local-files${themeOption} -- "${this.settings.marpSlideFolderPath}"`;
+				const marpCommand = `marp -s --allow-local-files${themeOption} -- ${shellQuote(this.settings.marpSlideFolderPath)}`;
 
 			new Notice('⏳ Starting Marp server…');
 

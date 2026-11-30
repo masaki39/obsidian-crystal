@@ -1,5 +1,6 @@
 import { App, Editor, MarkdownView, Notice, TFile } from 'obsidian';
 import { GyazoService, EXTENSION_TO_MIME } from './service';
+import { viewStillShows } from '../../shared/editor-snapshot';
 
 const IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg']);
 
@@ -26,11 +27,8 @@ export class GyazoLocalImageMigrator {
 			return;
 		}
 
-		const cursor = editor.getCursor();
-		const content = editor.getValue();
-
 		// Collect unique local image files embedded in the active note
-		const targetFiles = this.collectLocalImageFiles(content, sourceFile.path);
+		const targetFiles = this.collectLocalImageFiles(editor.getValue(), sourceFile.path);
 		if (targetFiles.size === 0) {
 			new Notice('⚠️ No local images to replace');
 			return;
@@ -57,12 +55,34 @@ export class GyazoLocalImageMigrator {
 			return;
 		}
 
-		// 1. Rewrite the active note through the editor (preserves unsaved edits and cursor)
-		editor.setValue(this.rewriteReferences(content, sourceFile.path, uploaded));
-		editor.setCursor(cursor);
-		requestAnimationFrame(() => {
-			editor.scrollIntoView({ from: cursor, to: cursor }, true);
-		});
+		// 1. Rewrite the active note. The uploads take a while, so rewrite the
+		// note as it is now (not the snapshot from before) to keep edits made
+		// meanwhile. Through the editor when it still shows the note (preserves
+		// unsaved edits and cursor), otherwise through the vault.
+		// If this fails, stop before trashing anything so the note's embeds keep working.
+		if (viewStillShows(view, sourceFile)) {
+			const current = editor.getValue();
+			const rewritten = this.rewriteReferences(current, sourceFile.path, uploaded);
+			if (rewritten !== current) {
+				const cursor = editor.getCursor();
+				editor.setValue(rewritten);
+				editor.setCursor(cursor);
+				requestAnimationFrame(() => {
+					editor.scrollIntoView({ from: cursor, to: cursor }, true);
+				});
+			}
+		} else {
+			try {
+				if (!(this.app.vault.getAbstractFileByPath(sourceFile.path) instanceof TFile)) {
+					throw new Error('the note no longer exists');
+				}
+				await this.app.vault.process(sourceFile, data => this.rewriteReferences(data, sourceFile.path, uploaded));
+			} catch (error) {
+				console.error('Failed to rewrite the note after Gyazo upload:', error);
+				new Notice(`❌ Uploaded to Gyazo, but could not update ${sourceFile.basename}; local images were kept: ${error.message}`);
+				return;
+			}
+		}
 
 		// 2. Rewrite references in every other note that points to a migrated image
 		const otherNotes = this.findReferencingNotes(uploaded, sourceFile.path);

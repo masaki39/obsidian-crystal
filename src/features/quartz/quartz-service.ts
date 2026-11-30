@@ -1,4 +1,5 @@
 import type { TerminalService } from "../../shared/terminal-service";
+import { expandHome, shellQuote } from "../../shared/shell";
 import type { CrystalPluginSettings } from "../../settings";
 import { Plugin, Notice } from "obsidian";
 
@@ -19,7 +20,7 @@ export class QuartzService {
 
 	private async generateQuartzSyncCommand() {
 		const quartzPath = this.settings.quartzPath;
-		const command = `cd "${quartzPath}" && npx quartz sync`;
+		const command = `cd ${shellQuote(expandHome(quartzPath))} && npx quartz sync`;
 		console.log(command);
 		return command;
 	}

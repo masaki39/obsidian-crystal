@@ -1,5 +1,6 @@
 import { normalizePath } from 'obsidian';
 import type { CrystalPluginSettings } from '../../settings';
+import { expandHome, shellQuote } from '../../shared/shell';
 
 /**
  * 設定済みのテーマディレクトリからMarp CLIの --theme-set オプションを生成
@@ -10,7 +11,7 @@ export function getThemeSetOption(settings: CrystalPluginSettings): string {
 		return '';
 	}
 
-	return ` --theme-set "${normalizedThemePath}"`;
+	return ` --theme-set ${shellQuote(expandHome(normalizedThemePath))}`;
 }
 
 /**
