@@ -105,7 +105,7 @@ Crystal runs on desktop Obsidian 1.11.4 or later. Most features work out of the 
 | Gyazo | A Gyazo access token |
 | Bluesky | A Bluesky account on `bsky.social` and an app password |
 | Marp | [Marp CLI](https://github.com/marp-team/marp-cli), plus Chrome, Edge, or Chromium for PDF and PPTX |
-| Quartz | A local [Quartz](https://quartz.jzhao.xyz/) repository and Node.js (`npx`) |
+| Quartz | A local [Quartz](https://quartz.jzhao.xyz/) repository, Node.js, and pnpm |
 | Gamification writing goal | [Better Word Count](https://github.com/lukeleppan/better-word-count) with **Collect Stats** on (optional) |
 
 The CLI-based features (Marp, Quartz, git summary) run through your login shell and are tested on macOS.
@@ -126,7 +126,7 @@ Crystal has no telemetry. It contacts a service only when you use a feature that
 | Remote images | The image's host | A download request | When you run **Gyazo: Replace image URLs in active note**, or post a draft that embeds image URLs |
 | Auto link title (off by default) | The linked website | A request for the page at the URL you pasted or dropped | When you paste or drop a URL with **Auto link title** on |
 | OGP link cards | `ogpf.vercel.app` | The URL you entered | Every time a note containing the card is displayed |
-| Quartz | GitHub, through your Quartz repository; `npx` may also contact the npm registry | Whatever `npx quartz sync` pushes | When you run a Quartz sync command. The open commands open `<user>.github.io` and the GitHub Actions page in your browser |
+| Quartz | GitHub, through your Quartz repository | Whatever `pnpm exec quartz sync` pushes | When you run a Quartz sync command. The open commands open `<user>.github.io` and the GitHub Actions page in your browser |
 
 Credentials are kept in Obsidian's secret storage. Marp CLI, git, and Quartz run locally on your machine.
 

@@ -20,7 +20,7 @@ export class QuartzService {
 
 	private async generateQuartzSyncCommand() {
 		const quartzPath = this.settings.quartzPath;
-		const command = `cd ${shellQuote(expandHome(quartzPath))} && npx quartz sync`;
+		const command = `cd ${shellQuote(expandHome(quartzPath))} && pnpm exec quartz sync`;
 		console.log(command);
 		return command;
 	}
@@ -41,7 +41,7 @@ export class QuartzService {
 		return true;
 	}
 
-	/** Returns true when `npx quartz sync` exited successfully. */
+	/** Returns true when `pnpm exec quartz sync` exited successfully. */
 	async quartzSync(): Promise<boolean> {
 		if (!this.hasQuartzPath()) {
 			return false;
