@@ -21,7 +21,7 @@ Pasted and dropped images are saved as compact WebP files in your attachment fol
 | Command | What it does |
 |---|---|
 | `Image: Paste multiple images from file system` | Pick several images in a file dialog. They're saved to the attachment folder (converted to WebP if conversion is on) and inserted at the cursor as `![[…]]` links, one per line. |
-| `Image: Delete unused images` | Finds images (png, jpg, gif, webp, svg, and more) that no note or canvas links to, shows how many there are with the list, and moves them to trash after you confirm. Deletion follows **Settings → Files and links → Deleted files**. |
+| `Image: Delete unused images` | Finds images (png, jpg, gif, webp, svg, and more) that nothing references (links and embeds, `<img src>`, file paths in properties such as `cover: img/a.png`, and canvas cards and group backgrounds), shows how many there are with the list, and moves them to trash after you confirm. Deletion follows **Settings → Files and links → Deleted files**. |
 
 This runs automatically:
 
