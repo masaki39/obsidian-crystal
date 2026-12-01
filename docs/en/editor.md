@@ -120,6 +120,7 @@ The first key picks a group. The most used groups (AI, send, daily, file, Gyazo)
 | `Space g r` | Gyazo: Replace image URLs with Gyazo |
 | `Space g l` | Gyazo: Replace local images with Gyazo |
 | `Space g p` | Image: Paste multiple images from file system |
+| `Space g d` | Image: Delete unused images |
 | **Space e** | *Edit* |
 | `Space e j` | Editor: Wrap selection with subscript |
 | `Space e k` | Editor: Wrap selection with superscript |

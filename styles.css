@@ -707,6 +707,16 @@ textarea.crystal-modal-input {
 	margin-top: 4px;
 }
 
+/* Scrollable item list in confirmation modals */
+.crystal-modal-detail-list {
+	max-height: 40vh;
+	overflow-y: auto;
+	margin: 0 0 12px;
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+	word-break: break-all;
+}
+
 /* Bluesky post modal image picker */
 .crystal-image-row {
 	display: flex;

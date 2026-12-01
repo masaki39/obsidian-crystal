@@ -3,6 +3,7 @@ import type { CrystalPluginSettings } from '../../settings';
 import { ImageProcessor } from '../../shared/image-processor';
 import { resolveAttachmentFolder } from './attachment-folder';
 import { promptMultipleImagePaste } from './multi-image-paste';
+import { deleteUnusedImages } from './unused-images';
 
 export class ImagePasteAndDropHandler {
 	private app: App;
@@ -245,6 +246,19 @@ export class ImagePasteAndDropHandler {
 			name: 'Image: Paste multiple images from file system',
 			editorCallback: (editor: Editor) => {
 				this.promptMultipleImagePaste(editor);
+			}
+		});
+
+		this.plugin.addCommand({
+			id: 'crystal-delete-unused-images',
+			name: 'Image: Delete unused images',
+			icon: 'trash-2',
+			callback: async () => {
+				try {
+					await deleteUnusedImages(this.app);
+				} catch (error) {
+					console.error('Failed to delete unused images:', error);
+				}
 			}
 		});
 	}

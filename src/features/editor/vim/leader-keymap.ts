@@ -66,6 +66,7 @@ export const DEFAULT_LEADER_MAPPINGS: readonly VimLeaderMapping[] = [
 	{ keys: 'gl', commandId: C('crystal-replace-local-images-with-gyazo') },
 	// (The id's missing "m" is the released, stable id.)
 	{ keys: 'gp', commandId: C('crystal-paste-multiple-images-from-filesyste') },
+	{ keys: 'gd', commandId: C('crystal-delete-unused-images') },
 	// Edit
 	{ keys: 'ej', commandId: C('crystal-wrap-subscript') },
 	{ keys: 'ek', commandId: C('crystal-wrap-superscript') },
