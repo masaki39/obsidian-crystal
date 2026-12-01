@@ -60,6 +60,7 @@ Every command is available from the command palette, and you can assign hotkeys 
 | `Editor: Insert OGP link (vertical)` | [Editor](editor.md) |
 | `Editor: Move cursor after list marker` | [Editor](editor.md) |
 | `Image: Paste multiple images from file system` | [Images](images.md) |
+| `Image: Delete unused images` | [Images](images.md) |
 | `Gyazo: Upload clipboard image to Gyazo` | [Gyazo](gyazo.md) |
 | `Gyazo: Upload image file to Gyazo` | [Gyazo](gyazo.md) |
 | `Gyazo: Replace image URLs with Gyazo` | [Gyazo](gyazo.md) |

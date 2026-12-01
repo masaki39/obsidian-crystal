@@ -60,6 +60,7 @@
 | `Editor: Insert OGP link (vertical)` | [エディター](editor.md) |
 | `Editor: Move cursor after list marker` | [エディター](editor.md) |
 | `Image: Paste multiple images from file system` | [画像](images.md) |
+| `Image: Delete unused images` | [画像](images.md) |
 | `Gyazo: Upload clipboard image to Gyazo` | [Gyazo](gyazo.md) |
 | `Gyazo: Upload image file to Gyazo` | [Gyazo](gyazo.md) |
 | `Gyazo: Replace image URLs with Gyazo` | [Gyazo](gyazo.md) |

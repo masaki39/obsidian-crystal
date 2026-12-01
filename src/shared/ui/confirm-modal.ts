@@ -6,8 +6,9 @@ import { createModalButtonRow, createModalTitle } from './modal-markup';
  * gamification progress) before proceeding. Resolves `true` only if the
  * user explicitly clicks the confirm button; closing the modal any other
  * way (Escape, clicking outside, the cancel button) resolves `false`.
+ * `details` is shown as a scrollable list under the message.
  */
-export function promptForConfirmation(app: App, title: string, message: string, confirmText = 'Run'): Promise<boolean> {
+export function promptForConfirmation(app: App, title: string, message: string, confirmText = 'Run', details: string[] = []): Promise<boolean> {
 	return new Promise((resolve) => {
 		class ConfirmModal extends Modal {
 			private confirmed = false;
@@ -22,6 +23,10 @@ export function promptForConfirmation(app: App, title: string, message: string, 
 				const { contentEl } = this;
 				createModalTitle(contentEl, title);
 				contentEl.createEl('p', { text: message });
+				if (details.length > 0) {
+					const list = contentEl.createEl('ul', { cls: 'crystal-modal-detail-list' });
+					for (const item of details) list.createEl('li', { text: item });
+				}
 
 				const buttonContainer = createModalButtonRow(contentEl);
 				const cancelButton = buttonContainer.createEl('button', { text: 'Cancel' });
