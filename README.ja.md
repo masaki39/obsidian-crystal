@@ -126,7 +126,7 @@ Crystal にテレメトリはありません。外部サービスに接続する
 | リモート画像 | 画像のホスト | ダウンロードリクエスト | **Gyazo: Replace image URLs in active note** を実行したとき、または画像 URL を埋め込んだ下書きを投稿したとき |
 | Auto link title（デフォルトはオフ） | リンク先の Web サイト | 貼り付け・ドロップした URL のページの取得リクエスト | **Auto link title** がオンのときに URL を貼り付け・ドロップしたとき |
 | OGP リンクカード | `ogpf.vercel.app` | 入力した URL | カードを含むノートが表示されるたび |
-| Quartz | Quartz リポジトリ経由で GitHub | `pnpm exec quartz sync` がプッシュする内容 | Quartz の同期コマンドを実行したとき。開く系のコマンドは `<user>.github.io` と GitHub Actions のページをブラウザで開きます |
+| Quartz | Quartz リポジトリ経由で GitHub | `pnpm quartz sync` がプッシュする内容 | Quartz の同期コマンドを実行したとき。開く系のコマンドは `<user>.github.io` と GitHub Actions のページをブラウザで開きます |
 
 認証情報は Obsidian のシークレットストレージに保存されます。Marp CLI、git、Quartz は手元のマシン上で実行されます。
 

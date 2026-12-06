@@ -126,7 +126,7 @@ Crystal has no telemetry. It contacts a service only when you use a feature that
 | Remote images | The image's host | A download request | When you run **Gyazo: Replace image URLs in active note**, or post a draft that embeds image URLs |
 | Auto link title (off by default) | The linked website | A request for the page at the URL you pasted or dropped | When you paste or drop a URL with **Auto link title** on |
 | OGP link cards | `ogpf.vercel.app` | The URL you entered | Every time a note containing the card is displayed |
-| Quartz | GitHub, through your Quartz repository | Whatever `pnpm exec quartz sync` pushes | When you run a Quartz sync command. The open commands open `<user>.github.io` and the GitHub Actions page in your browser |
+| Quartz | GitHub, through your Quartz repository | Whatever `pnpm quartz sync` pushes | When you run a Quartz sync command. The open commands open `<user>.github.io` and the GitHub Actions page in your browser |
 
 Credentials are kept in Obsidian's secret storage. Marp CLI, git, and Quartz run locally on your machine.
 
