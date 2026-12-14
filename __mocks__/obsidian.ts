@@ -32,6 +32,10 @@ export class Plugin {
 	addCommand() {
 		/* noop */
 	}
+
+	registerCliHandler() {
+		/* noop */
+	}
 }
 
 export class PluginSettingTab {}

@@ -5,6 +5,7 @@ import type { DailyNotesManager } from '../daily-notes/manager';
 import type { GyazoService } from '../gyazo/service';
 import { formatXrpcError, isAuthError } from './errors';
 import { registerBlueskyCommands } from './commands';
+import { registerBlueskyCli } from './cli';
 import { createEmbedCard, extractUrls } from './link-card';
 import { getImageDimensions, MAX_IMAGES, PostModal, shouldUploadToGyazo, type PostResult } from './post-modal';
 
@@ -227,6 +228,11 @@ export class BlueskyService {
 
 	async onload() {
 		registerBlueskyCommands(this.plugin, this);
+		registerBlueskyCli(this.plugin, {
+			appendToTimeline: text => this.dailyNotesManager.appendToTimeline(text),
+			isBlueskyAvailable: () => this.isAvailable(),
+			postToBluesky: text => this.post(text),
+		});
 	}
 
 }
