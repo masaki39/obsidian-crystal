@@ -26,6 +26,20 @@ Obsidian から離れずに Bluesky へ投稿できます。画像を最大 4 �
 | `Bluesky: Post to daily note timeline` | 同じウィンドウを開きますが、投稿する代わりにテキストを今日のデイリーノートのタイムラインに追加します。 |
 | `Daily: Post daily draft to Bluesky` | 下書きノートを投稿します。埋め込まれた画像（ローカルでも URL でも）が添付されます（最大 4 枚）。[デイリーノート](daily-notes.md)を参照してください。 |
 
+## コマンドライン
+
+Obsidian 1.12.2 以降で CLI を有効にしていれば、ウィンドウを開かずに投稿できます。SSH やエージェントからも使えます。Obsidian が起動している必要があります。
+
+```sh
+obsidian obsidian-crystal:daily   content="本文"   # 今日のデイリーノートのタイムラインに追加
+obsidian obsidian-crystal:bluesky content="本文"   # Bluesky に投稿
+```
+
+- `content` は必須です。`\n` は改行、`\t` はタブになります。`raw` を付けるとバックスラッシュをそのまま残します。
+- `obsidian-crystal:bluesky` は、投稿ウィンドウと同じく **Append posts to daily note timeline** の設定に従います。
+- テキストのみです。画像は添付できません。
+- 成功すると `Added to daily note timeline` または `Posted to Bluesky`、失敗すると `Error:` で始まる行を出力します。どちらでも終了コードは 0 なので、出力で判断してください。
+
 ## 設定
 
 **Settings → Crystal → Bluesky**

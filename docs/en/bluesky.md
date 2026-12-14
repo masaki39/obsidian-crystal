@@ -26,6 +26,20 @@ Post to Bluesky without leaving Obsidian. You can attach up to 4 images, links g
 | `Bluesky: Post to daily note timeline` | Opens the same window but adds the text to today's daily note timeline instead of posting. |
 | `Daily: Post daily draft to Bluesky` | Posts the draft note. Images embedded in it, local or by URL, are attached (up to 4). See [Daily notes](daily-notes.md). |
 
+## Command line
+
+With Obsidian 1.12.2 or later and its CLI turned on, you can post without opening a window, for example over SSH or from an agent. Obsidian must be running.
+
+```sh
+obsidian obsidian-crystal:daily   content="Text"   # add to today's daily note timeline
+obsidian obsidian-crystal:bluesky content="Text"   # post to Bluesky
+```
+
+- `content` is required. `\n` becomes a newline and `\t` a tab; add `raw` to keep backslashes as typed.
+- `obsidian-crystal:bluesky` follows **Append posts to daily note timeline**, like the post window.
+- Text only: images can't be attached.
+- The command prints `Added to daily note timeline` or `Posted to Bluesky`, or a line starting with `Error:`. The exit code is 0 either way, so check the output.
+
 ## Settings
 
 **Settings → Crystal → Bluesky**
