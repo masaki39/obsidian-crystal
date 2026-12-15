@@ -7,7 +7,7 @@ exports[`settings invariants keeps every default value 1`] = `
   "OllamaBaseUrl": "http://localhost:11434",
   "OllamaModel": "llama3.1",
   "OpenAIAPIKey": "",
-  "OpenAIModel": "gpt-4o-mini",
+  "OpenAIModel": "gpt-6-luna",
   "aiProvider": "openai",
   "autoBulletEnabled": true,
   "autoBulletFullWidthSpace": true,

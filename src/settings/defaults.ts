@@ -18,7 +18,7 @@ export const DEFAULT_SETTINGS: CrystalPluginSettings = {
 	GeminiAPIKey: '',
 	GeminiModel: 'gemini-flash-latest',
 	OpenAIAPIKey: '',
-	OpenAIModel: 'gpt-4o-mini',
+	OpenAIModel: 'gpt-6-luna',
 	OllamaBaseUrl: 'http://localhost:11434',
 	OllamaModel: 'llama3.1',
 	blueskyIdentifier: '',

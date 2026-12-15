@@ -35,6 +35,50 @@ export function textSetting(group: SettingGroup, plugin: CrystalPluginHost, name
 			})));
 }
 
+const CUSTOM_MODEL = '__custom__';
+
+/** Model dropdown with a "Custom…" option that reveals a free-text model ID field. */
+export function modelSetting(group: SettingGroup, plugin: CrystalPluginHost, desc: string, key: string, models: string[]) {
+	const current: string = (plugin.settings as any)[key] ?? '';
+	const isCustom = !models.includes(current);
+	const save = async (value: string) => {
+		(plugin.settings as any)[key] = value;
+		await plugin.saveSettings();
+	};
+	return addSetting(group, setting => {
+		let input: HTMLInputElement | null = null;
+		setting
+			.setName('Model')
+			.setDesc(desc)
+			.addDropdown(dropdown => {
+				models.forEach(model => dropdown.addOption(model, model));
+				dropdown.addOption(CUSTOM_MODEL, 'Custom…');
+				dropdown
+					.setValue(isCustom ? CUSTOM_MODEL : current)
+					.onChange(async (value) => {
+						const custom = value === CUSTOM_MODEL;
+						input?.toggle(custom);
+						if (custom) {
+							input?.focus();
+							if (input?.value.trim()) await save(input.value.trim());
+						} else {
+							await save(value);
+						}
+					});
+			})
+			.addText(text => {
+				input = text.inputEl;
+				text
+					.setPlaceholder('Model ID')
+					.setValue(isCustom ? current : '')
+					.onChange(async (value) => {
+						if (value.trim()) await save(value.trim());
+					});
+				text.inputEl.toggle(isCustom);
+			});
+	});
+}
+
 export function toggleSetting(group: SettingGroup, plugin: CrystalPluginHost, name: string, desc: string, key: string) {
 	return addSetting(group, setting => setting
 		.setName(name)

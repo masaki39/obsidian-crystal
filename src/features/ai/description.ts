@@ -23,18 +23,13 @@ async function updateFrontmatterDescription(app: App, file: TFile, description: 
  * AIを使用してdescriptionを生成する
  */
 export async function generateDescription(ai: AIService, title: string, content: string): Promise<string> {
-	try {
-		const prompt = `以下のMarkdownファイルの内容を読んで、一文で簡潔な説明（description）を日本語で生成してください。検索用のキーワードを意識した説明にしてください。説明のみを出力し、余計な文言は含めないでください。
+	const prompt = `以下のMarkdownファイルの内容を読んで、一文で簡潔な説明（description）を日本語で生成してください。検索用のキーワードを意識した説明にしてください。説明のみを出力し、余計な文言は含めないでください。
 ファイル名:
 ${title}
 ファイル内容:
 ${content}`;
 
-		return await ai.generateText(prompt);
-	} catch (error) {
-		console.error('Error generating description:', error);
-		throw new Error('Failed to generate description');
-	}
+	return await ai.generateText(prompt);
 }
 
 /**
